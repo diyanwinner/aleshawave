@@ -55,20 +55,20 @@ path and comparing fingerprints. Never generate or store the permanent key in
 Codex Cloud. A lost key prevents signed in-place updates; a changed key requires
 a different application ID or a supported signing-key rotation process.
 
-For GitHub Actions, create four repository secrets:
+For GitHub Actions, store four secrets in the protected
+`alesha-wave-signing` environment:
 `ALESHA_WAVE_KEYSTORE_BASE64` (base64 of the keystore file),
 `ALESHA_WAVE_KEYSTORE_PASSWORD`, `ALESHA_WAVE_KEY_ALIAS`, and
 `ALESHA_WAVE_KEY_PASSWORD`. The release workflow decodes the keystore into the
 runner's temporary directory, passes the path and secrets through environment
 variables, verifies APK signatures, and removes the temporary keystore after
-the job. Set the repository variable `ALESHA_WAVE_CERT_SHA256` to the owner's
-recorded certificate SHA-256 fingerprint; CI checks both APKs against it, along
-with package ID, version, and label. Missing values fail the job before publishing.
-Restrict who can create
-release tags, review the workflow before the first tag, and compare the signed
-APK certificate fingerprint with the owner's recorded fingerprint. The tag
-must match `v<version>` from `gradle.properties`; increment `versionCode` for
-every subsequent release.
+the job. The owner configured a required reviewer, disabled administrator
+bypass, and restricted deployment to `master`. The repository variable
+`ALESHA_WAVE_CERT_SHA256` contains the owner's recorded certificate SHA-256
+fingerprint. The manual QC workflow does not publish a release and fails
+before secret access until reviewed Gradle dependency verification metadata
+exists. See `docs/WAVE-CI-01.md` for the workflow gate and download procedure.
+Increment `versionCode` for every subsequent release.
 
 ## Migration from the accepted debug installation
 
