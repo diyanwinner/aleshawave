@@ -7,7 +7,7 @@ Updated: 2026-12-02 WIB. Status: development; no production release authorized.
 - [CI run 46764111055](https://github.com/diyanwinner/aleshawave/actions/runs/46764111055): success, 2026-12-02 05:57:42 WIB (6m 02s total).
 - [APK artifact](https://github.com/diyanwinner/aleshawave/actions/runs/46764111055/artifacts/15549896766): ZIP archive 32,904,756 bytes; SHA-256 `8d0593721142a2e5ac14d52ca757da4c42d975dc69fce762b289d5abdf64500f` (archive, not APK digest).
 - Verified package `com.aleshalabs.wave.debug`, versionName `0.1.0-DEBUG`, versionCode 15, APK Signature Scheme v2. Certificate `6dfdf53169ff195826563081ea9af414af5b731fafbb21825cf3d015565b20a9` matches the prior installed baseline. Keystore cleanup succeeded.
-- UI-04 code and CI complete. Owner confirmed on 2026-12-02 WIB that the APK updated directly over the installed prior debug build without uninstalling. Same-key in-place update is verified by owner report; UI-04 layout, explicit playlist/favorite/history retention and playback regression checks remain pending. No production release.
+- UI-04 code and CI complete. Owner confirmed on 2026-12-02 WIB that the APK updated directly over the installed prior debug build without uninstalling. Same-key in-place update is verified by owner report. Owner subsequently accepted the UI-04 visual result as excellent. UI-04 visual acceptance is complete; explicit playlist/favorite/history retention and playback regression checks remain pending. No production release.
 
 ## Previous verified baseline
 - Branch: `wave-ui-01`. Tested code commit: `67bcf701d4064b461b076c4045ca62ba84926fc8`.
@@ -25,7 +25,7 @@ Updated: 2026-12-02 WIB. Status: development; no production release authorized.
 | UI-02 | bb10eb3 | CI passed; owner accepted redesigned player on phone |
 | UI-03 | 1ea17cf | CI passed; owner phone QC confirms new UI, with two requested refinements |
 | UPDATE-01 | b1382fc, 1f5663a, 67bcf70 | CI passed; owner confirmed successful in-place upgrade from versionCode 14 to 15; signing/update milestone complete, explicit data retention check pending |
-| UI-04 | 3219801 | Search horizontal tabs and compact Explore genre grid; CI passed, device QC pending |
+| UI-04 | 3219801 | Search horizontal tabs and compact Explore genre grid; CI passed, owner visual acceptance complete |
 
 ## Decisions
 - Direct GitHub edits plus GitHub Actions are preferred for focused changes; no Codex used for these UI/signing changes.
@@ -37,15 +37,15 @@ Updated: 2026-12-02 WIB. Status: development; no production release authorized.
 - Debug versionCode 15 for first same-key upgrade test; release versionCode remains 14. Signing identity and workflow unchanged.
 - ALESHA DEVELOPMENT PROTOCOL V1: checkpoint every task, see AGENTS.md.
 
-## Next action — UI-04 phone QC
+## Next action — stability and data-retention QC
 1. CI passed; owner confirmed UI-04 installed as an in-place update without uninstalling. Do not repeat signing setup or migration.
 2. Compare playlists/favorites/history and confirm retention.
-3. Search: Daring/Pustaka horizontal tabs, back button, typing, keyboard, suggestions, history and local results; switching modes preserves query. Explore: two full compact genre cards across portrait, all genres accessible by scrolling, correct click targets, album/trending sections and loading placeholders.
-4. Check playback and mini/full player remain unchanged; report any reproducible crash. Confirm exact device results before closing UI-04; UPDATE-01 signing and in-place install are verified.
+3. UI-04 visual result accepted by owner. Keep accepted design; no further redesign unless requested. Functional Search/Explore navigation, query state and genre accessibility can be checked during normal use.
+4. Check playback and mini/full player remain unchanged; report any reproducible crash. UI-04 visual acceptance and UPDATE-01 signing/in-place install are complete; functional regression checks remain open.
 5. Consider BUG-01 only with reproduction evidence; OTA-01 remains future work.
 
 ## Open limitations
-- First same-key in-place update confirmed by owner. UI-04 layout, explicit data retention and playback regression checks pending.
+- First same-key in-place update and UI-04 visual acceptance confirmed by owner. Explicit data retention and playback/functional regression checks pending.
 - BUG-01 intermittent crash from older build: no reproducible log, root cause unknown.
 - Settings and search-result navigation still use legacy layouts; outside requested scope.
 - Permanent release QC and OTA not completed.
