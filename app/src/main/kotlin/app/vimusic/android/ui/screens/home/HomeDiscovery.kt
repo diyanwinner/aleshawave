@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -39,6 +40,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.times
@@ -125,10 +128,15 @@ fun HomeDiscovery(
 
     BoxWithConstraints {
         val widthFactor = if (isLandscape && maxWidth * 0.475f >= 320.dp) 0.475f else 0.75f
+        // Fit two complete genre cards in portrait, independently of song cards.
+        val moodColumns = if (isLandscape && maxWidth >= 600.dp) 3 else 2
+        val moodAvailableWidth = (maxWidth - endPaddingValues.calculateEndPadding(LocalLayoutDirection.current))
+            .coerceAtLeast(0.dp)
+        val moodItemWidth = moodAvailableWidth / moodColumns.toFloat()
         val moodSnapLayoutInfoProvider = rememberSnapLayoutInfo(
             lazyGridState = moodGridState,
             positionInLayout = { layoutSize, itemSize ->
-                layoutSize * widthFactor / 2f - itemSize / 2f
+                layoutSize / (2f * moodColumns) - itemSize / 2f
             }
         )
         val itemWidth = maxWidth * widthFactor
@@ -164,7 +172,7 @@ fun HomeDiscovery(
                         contentPadding = endPaddingValues,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height((4 * (64 + 4)).dp)
+                            .height(4 * (Dimensions.items.moodHeight + 4.dp))
                     ) {
                         items(
                             items = page.moods.sortedBy { it.title },
@@ -174,8 +182,9 @@ fun HomeDiscovery(
                                 mood = it,
                                 onClick = { it.endpoint.browseId?.let { _ -> onMoodClick(it) } },
                                 modifier = Modifier
-                                    .width(itemWidth)
-                                    .padding(4.dp)
+                                    .width(moodItemWidth)
+                                    .padding(4.dp),
+                                compact = true
                             )
                         }
                     }
@@ -277,7 +286,7 @@ fun HomeDiscovery(
                 ) {
                     items(16) {
                         MoodItemPlaceholder(
-                            width = itemWidth,
+                            width = (moodItemWidth - 8.dp).coerceAtLeast(0.dp),
                             modifier = Modifier.padding(4.dp)
                         )
                     }
@@ -343,7 +352,8 @@ private fun DiscoverySectionHeader(
 fun MoodItem(
     mood: YoutubeMusicInnertube.Mood.Item,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    compact: Boolean = false
 ) {
     val (palette, typography, _, thumbnailShape) = LocalAppearance.current
 
@@ -361,7 +371,10 @@ fun MoodItem(
             BasicText(
                 text = mood.title,
                 style = typography.xs.semiBold.copy(color = palette.text),
-                modifier = Modifier.padding(start = 24.dp)
+                maxLines = if (compact) 2 else Int.MAX_VALUE,
+                overflow = if (compact) TextOverflow.Ellipsis else TextOverflow.Clip,
+                modifier = if (compact) Modifier.padding(horizontal = 12.dp)
+                    else Modifier.padding(start = 24.dp)
             )
         }
     }

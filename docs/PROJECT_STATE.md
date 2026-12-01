@@ -9,34 +9,38 @@ Updated: 2026-12-02 WIB. Status: development; no production release authorized.
 - Verified package `com.aleshalabs.wave.debug`, versionName `0.1.0-DEBUG`, versionCode 14, APK Signature Scheme v2 verified.
 - Certificate SHA-256 (public fingerprint, not a private key): `6dfdf53169ff195826563081ea9af414af5b731fafbb21825cf3d015565b20a9`. Expected and actual match. Temporary debug keystore cleanup succeeded.
 - UI changes and signing fixes are on the development branch only; master unchanged by this work. No permanent signed release or GitHub Release published in this milestone.
-- Owner stated intent to install latest APK; no confirmed install or device test result for this build yet.
+- Owner confirmed the UI-03 APK is running on the phone and reported generally safe behavior. Screenshots show Home, Explore, Search, Settings, and full player. Playback/crash stress coverage and same-key update retention are not independently verified.
 
 ## Recent milestones
 | Milestone | Code checkpoint | Status |
 |---|---|---|
 | UI-01 | 655c698 | CI passed; initial player refinement |
 | UI-02 | bb10eb3 | CI passed; owner accepted redesigned player on phone |
-| UI-03 | 1ea17cf | CI passed; new home navigation and palette; phone QC pending |
-| UPDATE-01 | b1382fc, 1f5663a, 67bcf70 | CI passed at final fix; device migration/update QC pending |
+| UI-03 | 1ea17cf | CI passed; owner phone QC confirms new UI, with two requested refinements |
+| UPDATE-01 | b1382fc, 1f5663a, 67bcf70 | CI passed; new baseline installed; same-key update QC pending |
+| UI-04 | Current code change after afac493 | Search horizontal tabs and compact Explore genre grid; CI/device QC pending |
 
 ## Decisions
 - Direct GitHub edits plus GitHub Actions are preferred for focused changes; no Codex used for these UI/signing changes.
 - Persistent debug signing: existing owner-held debug keystore; environment restricted to `wave-ui-01`. Gradle uses explicit path in CI. CI verifies matching certificate and package before upload.
 - Initial verification failures were traced to signer output parsing. Build Tools output in successful run: `V2 Signer: certificate SHA-256 digest:`. Do not restore the obsolete exact `Signer #1` parser.
 - Release key/environment remains separate and must not be modified as part of debug work. Do not publish the debug build as production.
-- Preserve the accepted full-screen player design. UI-03 only redesigned home portrait navigation; mini-player placement and other screen navigation still need verification.
+- Owner accepted Home and player appearance. UI-04 scope explicitly limited to Search's Daring/Pustaka tabs and Explore genre proportions. Settings, Home navigation, mini/full player, data and playback stay unchanged. Screenshots show mini-player below Home navigation; do not move it without a separate request.
+- UI-04: portrait fits two genre cards across the available width; landscape can fit three. Preserve all genres and horizontal browsing, with compact text padding and matching loading widths. Search retains both modes, query state and back navigation; results and Settings are outside this scope.
+- Debug versionCode 15 for first same-key upgrade test; release versionCode remains 14. Signing identity and workflow unchanged.
 - ALESHA DEVELOPMENT PROTOCOL V1: checkpoint every task, see AGENTS.md.
 
-## Next action — owner phone QC (no code change required)
-1. If the previous debug signing differs, export and verify a database backup before uninstalling the conflicting debug package. Keep the older fallback app installed. If latest APK already installed, report that result rather than repeating migration.
-2. Open Home; inspect five bottom navigation actions, dark Royal Purple palette, artwork and readable text. Confirm mini-player placement relative to bottom navigation.
-3. Play a song, minimize/expand player, lock screen, use notification controls. Search and change songs. Report reproducible crashes, with screenshots or redacted logs when available.
-4. After UI feedback, plan one small UI-04 change if needed. Build a subsequent debug APK with incremented versionCode, same package and certificate; install over the new baseline without uninstall and verify playlist/favorite retention.
-5. Update this checkpoint with actual phone QC before declaring UPDATE-01 fully complete. Then consider BUG-01 and OTA-01 per PROJECT_CONTEXT.md.
+## Next action — UI-04 build and phone QC
+1. Verify latest UI-04 CI: successful compilation, expected certificate unchanged, debug package unchanged, versionCode 15, artifact available. Record exact tested code SHA and run in this checkpoint.
+2. Owner installs the new APK over the installed persistent-debug baseline WITHOUT uninstalling. Backup important data first; if installer rejects update, stop and report. Compare playlists/favorites/history and confirm retention.
+3. Search: Daring/Pustaka horizontal tabs, back button, typing, keyboard, suggestions, history and local results; switching modes preserves query. Explore: two full compact genre cards across portrait, all genres accessible by scrolling, correct click targets, album/trending sections and loading placeholders.
+4. Check playback and mini/full player remain unchanged; report any reproducible crash. Confirm exact device results before closing UI-04 and UPDATE-01.
+5. Consider BUG-01 only with reproduction evidence; OTA-01 remains future work.
 
 ## Open limitations
-- Device QC of UI-03 and first same-key in-place update not confirmed.
+- UI-04 CI and device QC pending; first same-key in-place update not confirmed.
 - BUG-01 intermittent crash from older build: no reproducible log, root cause unknown.
-- Permanent release QC and OTA not completed. No new backend or recurring service required.
+- Settings and search-result navigation still use legacy layouts; outside requested scope.
+- Permanent release QC and OTA not completed.
 
 For a new chat: read AGENTS.md, this checkpoint and PROJECT_CONTEXT.md, check branch HEAD and latest CI, continue the next unfinished task. Do not repeat verified milestones.
