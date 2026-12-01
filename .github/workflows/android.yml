@@ -35,9 +35,10 @@ jobs:
             exit 1
           fi
           umask 077
-          mkdir -p "$HOME/.android"
-          printf '%s' "$WAVE_DEBUG_KEYSTORE_BASE64" | base64 --decode > "$HOME/.android/debug.keystore"
-          keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey > /dev/null
+          keystore_path="$RUNNER_TEMP/alesha-wave-debug.jks"
+          printf '%s' "$WAVE_DEBUG_KEYSTORE_BASE64" | base64 --decode > "$keystore_path"
+          keytool -list -storetype JKS -keystore "$keystore_path" -storepass android -alias androiddebugkey > /dev/null
+          echo "ALESHA_WAVE_DEBUG_KEYSTORE_PATH=$keystore_path" >> "$GITHUB_ENV"
 
       - name: Build with Makefile
         run: make build
@@ -51,14 +52,22 @@ jobs:
           aapt="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           test -n "$apksigner"
           test -n "$aapt"
-          expected="$(keytool -exportcert -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey | sha256sum | cut -d' ' -f1)"
+          expected="$(keytool -exportcert -storetype JKS -keystore "$ALESHA_WAVE_DEBUG_KEYSTORE_PATH" -storepass android -alias androiddebugkey | sha256sum | cut -d' ' -f1)"
           certs="$("$apksigner" verify --print-certs "$apk")"
           actual="$(printf '%s\n' "$certs" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -n 1)"
-          test -n "$actual"
-          test "${expected,,}" = "${actual,,}"
+          printf 'Expected certificate SHA-256: %s\n' "$expected"
+          printf 'APK certificate SHA-256: %s\n' "$actual"
+          if [ -z "$actual" ] || [ "${expected,,}" != "${actual,,}" ]; then
+            echo "::error::APK certificate does not match the dedicated debug keystore."
+            exit 1
+          fi
           badging="$("$aapt" dump badging "$apk")"
-          printf '%s\n' "$badging" | grep -F "package: name='com.aleshalabs.wave.debug'"
-          printf 'WAVE debug certificate SHA-256: %s\n' "$actual"
+          package_line="$(printf '%s\n' "$badging" | grep '^package:' || true)"
+          printf '%s\n' "$package_line"
+          if [[ "$package_line" != *"name='com.aleshalabs.wave.debug'"* ]]; then
+            echo "::error::Unexpected APK package identity."
+            exit 1
+          fi
       - uses: actions/upload-artifact@v7
         with:
           name: app-debug.apk
@@ -66,4 +75,4 @@ jobs:
           if-no-files-found: error
       - name: Remove temporary debug keystore
         if: always()
-        run: rm -f "$HOME/.android/debug.keystore"
+        run: rm -f "$RUNNER_TEMP/alesha-wave-debug.jks"

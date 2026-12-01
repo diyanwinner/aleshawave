@@ -51,6 +51,15 @@ android {
     }
 
     signingConfigs {
+        getByName("debug") {
+            System.getenv("ALESHA_WAVE_DEBUG_KEYSTORE_PATH")?.takeIf(String::isNotBlank)?.let { path ->
+                storeFile = file(path)
+                storeType = "JKS"
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+            }
+        }
         create("ci") {
             storeFile = System.getenv("ANDROID_NIGHTLY_KEYSTORE")?.let { file(it) }
             storePassword = System.getenv("ANDROID_NIGHTLY_KEYSTORE_PASSWORD")
@@ -67,6 +76,7 @@ android {
 
     buildTypes {
         debug {
+            signingConfig = signingConfigs.getByName("debug")
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-DEBUG"
             manifestPlaceholders["appName"] = "ALESHA WAVE"
