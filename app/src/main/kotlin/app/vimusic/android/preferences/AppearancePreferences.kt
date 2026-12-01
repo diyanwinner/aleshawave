@@ -1,7 +1,6 @@
 package app.vimusic.android.preferences
 
 import app.vimusic.android.GlobalPreferencesHolder
-import app.vimusic.android.preferences.OldPreferences.ColorPaletteMode
 import app.vimusic.android.preferences.OldPreferences.ColorPaletteName
 import app.vimusic.core.ui.BuiltInFontFamily
 import app.vimusic.core.ui.ColorMode
@@ -10,20 +9,8 @@ import app.vimusic.core.ui.Darkness
 import app.vimusic.core.ui.ThumbnailRoundness
 
 object AppearancePreferences : GlobalPreferencesHolder() {
-    var colorSource by enum(
-        when (OldPreferences.oldColorPaletteName) {
-            ColorPaletteName.Default, ColorPaletteName.PureBlack -> ColorSource.Default
-            ColorPaletteName.Dynamic, ColorPaletteName.AMOLED -> ColorSource.Dynamic
-            ColorPaletteName.MaterialYou -> ColorSource.MaterialYou
-        }
-    )
-    var colorMode by enum(
-        when (OldPreferences.oldColorPaletteMode) {
-            ColorPaletteMode.Light -> ColorMode.Light
-            ColorPaletteMode.Dark -> ColorMode.Dark
-            ColorPaletteMode.System -> ColorMode.System
-        }
-    )
+    var colorSource by enum(ColorSource.Default)
+    var colorMode by enum(ColorMode.Dark)
     var darkness by enum(
         when (OldPreferences.oldColorPaletteName) {
             ColorPaletteName.Default, ColorPaletteName.Dynamic, ColorPaletteName.MaterialYou -> Darkness.Normal

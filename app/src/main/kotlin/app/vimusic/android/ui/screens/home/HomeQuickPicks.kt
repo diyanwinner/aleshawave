@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -37,6 +38,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.vimusic.android.LocalAppContainer
@@ -162,10 +164,27 @@ fun QuickPicks(
                         .asPaddingValues()
                 )
         ) {
-            Header(
-                title = stringResource(R.string.quick_picks),
-                modifier = Modifier.padding(endPaddingValues)
-            )
+            Column(
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(endPaddingValues)
+                    .padding(horizontal = 20.dp, vertical = 22.dp)
+            ) {
+                BasicText(
+                    text = "ALESHA WAVE",
+                    style = typography.l.semiBold.copy(color = colorPalette.accent, letterSpacing = 2.sp)
+                )
+                BasicText(
+                    text = "Sound Without Noise.",
+                    style = typography.xs.copy(color = colorPalette.textSecondary)
+                )
+                BasicText(
+                    text = stringResource(R.string.quick_picks),
+                    style = typography.m.semiBold,
+                    modifier = Modifier.padding(top = 12.dp)
+                )
+            }
 
             relatedPage?.let { related ->
                 LazyHorizontalGrid(

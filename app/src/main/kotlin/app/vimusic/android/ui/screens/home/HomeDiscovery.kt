@@ -33,14 +33,11 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -348,15 +345,12 @@ fun MoodItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val typography = LocalAppearance.current.typography
-    val thumbnailShape = LocalAppearance.current.thumbnailShape
-
-    val color by remember { derivedStateOf { Color(mood.stripeColor) } }
+    val (palette, typography, _, thumbnailShape) = LocalAppearance.current
 
     ElevatedCard(
         modifier = modifier.height(Dimensions.items.moodHeight),
         shape = thumbnailShape,
-        colors = CardDefaults.elevatedCardColors(containerColor = color)
+        colors = CardDefaults.elevatedCardColors(containerColor = palette.background2)
     ) {
         Box(
             modifier = Modifier
@@ -366,9 +360,7 @@ fun MoodItem(
         ) {
             BasicText(
                 text = mood.title,
-                style = typography.xs.semiBold.color(
-                    if (color.luminance() >= 0.5f) Color.Black else Color.White
-                ),
+                style = typography.xs.semiBold.copy(color = palette.text),
                 modifier = Modifier.padding(start = 24.dp)
             )
         }

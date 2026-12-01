@@ -224,28 +224,13 @@ fun colorPaletteOf(
     materialAccentColor: Color?,
     sampleBitmap: Bitmap?
 ): ColorPalette {
-    if (source == ColorSource.Default && darkness == Darkness.Normal) {
-        return if (isDark) defaultDarkPalette else defaultLightPalette
+    // Keep the WAVE identity independent of artwork and system accent colors.
+    if (!isDark) return defaultLightPalette
+    return when (darkness) {
+        Darkness.Normal -> defaultDarkPalette
+        Darkness.PureBlack -> defaultDarkPalette.copy(background0 = Color.Black, background1 = Color.Black)
+        Darkness.AMOLED -> defaultDarkPalette.copy(background0 = Color.Black, background1 = Color.Black, background2 = Color.Black)
     }
-
-    val accentColor = accentColorOf(
-        source = source,
-        isDark = isDark,
-        materialAccentColor = materialAccentColor,
-        sampleBitmap = sampleBitmap
-    )
-
-    val palette = if (isDark) darkColorPalette(accentColor, darkness)
-        else lightColorPalette(accentColor)
-
-    return palette.copy(
-        accent = if (source == ColorSource.Default && isDark) AleshaColors.royalPurple
-            else if (source == ColorSource.Default) AleshaColors.mutedViolet
-            else palette.accent,
-        onAccent = if (source == ColorSource.Default && isDark) AleshaColors.obsidian
-            else palette.onAccent,
-        isDefault = accentColor == defaultAccentColor
-    )
 }
 
 inline val ColorPalette.isPureBlack get() = background0 == Color.Black
