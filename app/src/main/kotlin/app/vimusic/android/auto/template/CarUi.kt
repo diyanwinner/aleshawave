@@ -50,7 +50,7 @@ internal object CarUi {
         .getContentLimit(if (grid) ConstraintManager.CONTENT_LIMIT_TYPE_GRID else ConstraintManager.CONTENT_LIMIT_TYPE_LIST)
         .coerceIn(3, 100)
     fun row(context: CarContext, item: MediaItem, click: () -> Unit, options: (() -> Unit)? = null): Row = Row.Builder()
-        .setTitle(item.mediaMetadata.title?.toString()?.take(100).orEmpty().ifBlank { "ViMusic" })
+        .setTitle(item.mediaMetadata.title?.toString()?.take(100).orEmpty().ifBlank { "ALESHA WAVE" })
         .apply {
             item.mediaMetadata.subtitle?.toString()?.takeIf { it.isNotBlank() }?.let { addText(it.take(100)) }
             setImage(icon(context, if (item.mediaMetadata.isBrowsable == true) R.drawable.playlist else R.drawable.musical_notes))
@@ -60,7 +60,7 @@ internal object CarUi {
         }.build()
     fun section(context: CarContext, title: String, items: List<MediaItem>, grid: Boolean, click: (MediaItem) -> Unit, options: (MediaItem) -> Unit): Section<*> =
         if (grid) GridSection.Builder().setTitle(title).setItems(items.map { item ->
-            GridItem.Builder().setTitle(item.mediaMetadata.title?.toString()?.take(100).orEmpty().ifBlank { "ViMusic" })
+            GridItem.Builder().setTitle(item.mediaMetadata.title?.toString()?.take(100).orEmpty().ifBlank { "ALESHA WAVE" })
                 .setImage(icon(context, if (item.mediaMetadata.isBrowsable == true) R.drawable.playlist else R.drawable.musical_notes))
                 .setOnClickListener { click(item) }.build()
         }).build() else RowSection.Builder().setTitle(title).setItems(items.map { item ->

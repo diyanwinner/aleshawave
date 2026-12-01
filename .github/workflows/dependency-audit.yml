@@ -1,0 +1,95 @@
+name: Dependency audit candidate
+
+on:
+  push:
+    branches:
+      - wave-ci-01
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    if: github.repository == 'diyanwinner/aleshawave' && github.ref == 'refs/heads/wave-ci-01'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
+        with:
+          cache-disabled: true
+      - name: Inventory and bootstrap untrusted checksum candidate
+        id: bootstrap
+        shell: bash
+        run: |
+          set -euo pipefail
+          make build/newpipeextractor
+          export GRADLE_USER_HOME="$RUNNER_TEMP/wave-audit-gradle"
+          mkdir -p dependency-audit
+          NEWPIPE_EXTRACTOR_DIR=build/newpipeextractor ./gradlew --no-daemon --no-build-cache --no-configuration-cache --write-verification-metadata sha256 :app:dependencies :app:buildEnvironment assembleHttp3UnsignedQc assembleHttp2OnlyUnsignedQc > dependency-audit/resolution.log 2>&1
+      - name: Collect candidate for independent publisher review
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dependency-audit
+          if [ -f gradle/verification-metadata.xml ]; then
+            cp gradle/verification-metadata.xml dependency-audit/UNTRUSTED-verification-metadata.xml
+            python3 tools/compare_verification_candidates.py docs/candidates/UNTRUSTED-run-46678002112.xml gradle/verification-metadata.xml > dependency-audit/second-audit-comparison.json
+            python3 tools/review_dependency_candidate.py gradle/verification-metadata.xml --output dependency-audit/publisher-checksum-review.json || true
+            python3 tools/check_osv_candidate.py gradle/verification-metadata.xml > dependency-audit/osv-review.json || printf '%s\n' 'OSV feed unavailable; vulnerability status unresolved' > dependency-audit/osv-review-error.txt
+          fi
+          printf '%s\n' 'Generated checksums are inventory candidates only. Compare with publisher signatures, official checksums, or reproducible source builds before review.' > dependency-audit/README.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: dependency-audit-untrusted-candidate
+          path: dependency-audit/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Inspect unsigned QC APKs
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t http3_apks < <(find app/build/outputs/apk/http3/unsignedQc -maxdepth 1 -type f -name '*.apk' | sort)
+          mapfile -t http2_apks < <(find app/build/outputs/apk/http2Only/unsignedQc -maxdepth 1 -type f -name '*.apk' | sort)
+          test "${#http3_apks[@]}" -eq 1 || { echo 'Expected exactly one HTTP/3 APK' >&2; exit 1; }
+          test "${#http2_apks[@]}" -eq 1 || { echo 'Expected exactly one HTTP/2 APK' >&2; exit 1; }
+          http3="${http3_apks[0]}"
+          http2="${http2_apks[0]}"
+          test -s "$http3"
+          test -s "$http2"
+          printf 'Inspecting HTTP/3: %s\nInspecting HTTP/2-only: %s\n' "$http3" "$http2"
+          sdk_dir="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          test -x "$sdk_dir/aapt"
+          test -x "$sdk_dir/apksigner"
+          mkdir -p unsigned-qc
+          for entry in "$http3:0.1.0" "$http2:0.1.0-HTTP2ONLY"; do
+            apk="${entry%%:*}"
+            version="${entry#*:}"
+            badging="$("$sdk_dir/aapt" dump badging "$apk")"
+            printf '%s\n' "$badging" | grep -F "package: name='com.aleshalabs.wave' versionCode='14' versionName='$version'" >/dev/null
+            printf '%s\n' "$badging" | grep -F "application-label:'ALESHA WAVE'" >/dev/null
+            if "$sdk_dir/apksigner" verify "$apk" >/dev/null 2>&1; then exit 1; fi
+          done
+          unzip -Z1 "$http3" | grep '/libkathttp3.so$' >/dev/null
+          if unzip -Z1 "$http2" | grep '/libkathttp3.so$' >/dev/null; then exit 1; fi
+          if unzip -p "$http2" 'classes*.dex' | strings | grep -E 'dev/kathttp3|Ldev/kathttp3|KatHttp3Client' >/dev/null; then exit 1; fi
+          cp "$http3" unsigned-qc/ALESHA-WAVE-0.1.0-unsigned.apk
+          cp "$http2" unsigned-qc/ALESHA-WAVE-0.1.0-http2only-unsigned.apk
+          printf '%s\n' '${{ github.sha }}' > unsigned-qc/SOURCE_COMMIT.txt
+          printf '%s\n' 'Package, version, label, unsigned status, and transport separation passed.' > unsigned-qc/INSPECTION.txt
+          cd unsigned-qc
+          sha256sum *.apk > SHA256SUMS.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ALESHA-WAVE-unsigned-qc-audit
+          path: unsigned-qc/
+          if-no-files-found: error
+          retention-days: 14

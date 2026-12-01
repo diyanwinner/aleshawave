@@ -33,7 +33,20 @@ data class ColorPalette(
     val isDark: Boolean
 ) : Parcelable
 
-private val defaultAccentColor = Color(0xff3e44ce).hsl
+object AleshaColors {
+    val royalPurple = Color(0xffbe82fc)
+    val lavenderGlow = Color(0xffca8afe)
+    val deepViolet = Color(0xffb178f7)
+    val indigoAccent = Color(0xff7c73ee)
+    val mutedViolet = Color(0xff7163b4)
+    val obsidian = Color(0xff0b0e14)
+    val darkSurface = Color(0xff141925)
+    val graphite = Color(0xff1b2230)
+    val pearlWhite = Color(0xfff5f7fb)
+    val secondaryText = Color(0xffa9b1c3)
+}
+
+private val defaultAccentColor = AleshaColors.royalPurple.hsl
 
 val defaultLightPalette = ColorPalette(
     background0 = Color(0xfffdfdfe),
@@ -42,21 +55,21 @@ val defaultLightPalette = ColorPalette(
     text = Color(0xff212121),
     textSecondary = Color(0xff656566),
     textDisabled = Color(0xff9d9d9d),
-    accent = defaultAccentColor.color,
+    accent = AleshaColors.mutedViolet,
     onAccent = Color.White,
     isDefault = true,
     isDark = false
 )
 
 val defaultDarkPalette = ColorPalette(
-    background0 = Color(0xff16171d),
-    background1 = Color(0xff1f2029),
-    background2 = Color(0xff2b2d3b),
-    text = Color(0xffe1e1e2),
-    textSecondary = Color(0xffa3a4a6),
-    textDisabled = Color(0xff6f6f73),
-    accent = defaultAccentColor.color,
-    onAccent = Color.White,
+    background0 = AleshaColors.obsidian,
+    background1 = AleshaColors.darkSurface,
+    background2 = AleshaColors.graphite,
+    text = AleshaColors.pearlWhite,
+    textSecondary = AleshaColors.secondaryText,
+    textDisabled = AleshaColors.mutedViolet,
+    accent = AleshaColors.royalPurple,
+    onAccent = AleshaColors.obsidian,
     isDefault = true,
     isDark = true
 )
@@ -118,36 +131,12 @@ private fun darkColorPalette(
     saturation: Float,
     darkness: Darkness
 ) = ColorPalette(
-    background0 = if (darkness == Darkness.Normal) Color.hsl(
-        hue = hue,
-        saturation = saturation.coerceAtMost(0.1f),
-        lightness = 0.10f
-    ) else Color.Black,
-    background1 = if (darkness == Darkness.Normal) Color.hsl(
-        hue = hue,
-        saturation = saturation.coerceAtMost(0.3f),
-        lightness = 0.15f
-    ) else Color.Black,
-    background2 = if (darkness == Darkness.Normal) Color.hsl(
-        hue = hue,
-        saturation = saturation.coerceAtMost(0.4f),
-        lightness = 0.2f
-    ) else Color.Black,
-    text = Color.hsl(
-        hue = hue,
-        saturation = saturation.coerceAtMost(0.02f),
-        lightness = 0.88f
-    ),
-    textSecondary = Color.hsl(
-        hue = hue,
-        saturation = saturation.coerceAtMost(0.1f),
-        lightness = 0.65f
-    ),
-    textDisabled = Color.hsl(
-        hue = hue,
-        saturation = saturation.coerceAtMost(0.2f),
-        lightness = 0.40f
-    ),
+    background0 = if (darkness == Darkness.Normal) AleshaColors.obsidian else Color.Black,
+    background1 = if (darkness == Darkness.Normal) AleshaColors.darkSurface else Color.Black,
+    background2 = if (darkness == Darkness.Normal) AleshaColors.graphite else Color.Black,
+    text = AleshaColors.pearlWhite,
+    textSecondary = AleshaColors.secondaryText,
+    textDisabled = AleshaColors.mutedViolet,
     accent = Color.hsl(
         hue = hue,
         saturation = saturation.coerceAtMost(if (darkness == Darkness.AMOLED) 0.4f else 0.5f),
@@ -235,6 +224,10 @@ fun colorPaletteOf(
     materialAccentColor: Color?,
     sampleBitmap: Bitmap?
 ): ColorPalette {
+    if (source == ColorSource.Default && darkness == Darkness.Normal) {
+        return if (isDark) defaultDarkPalette else defaultLightPalette
+    }
+
     val accentColor = accentColorOf(
         source = source,
         isDark = isDark,
@@ -242,14 +235,24 @@ fun colorPaletteOf(
         sampleBitmap = sampleBitmap
     )
 
-    return (if (isDark) darkColorPalette(accentColor, darkness) else lightColorPalette(accentColor))
-        .copy(isDefault = accentColor == defaultAccentColor)
+    val palette = if (isDark) darkColorPalette(accentColor, darkness)
+        else lightColorPalette(accentColor)
+
+    return palette.copy(
+        accent = if (source == ColorSource.Default && isDark) AleshaColors.royalPurple
+            else if (source == ColorSource.Default) AleshaColors.mutedViolet
+            else palette.accent,
+        onAccent = if (source == ColorSource.Default && isDark) AleshaColors.obsidian
+            else palette.onAccent,
+        isDefault = accentColor == defaultAccentColor
+    )
 }
 
 inline val ColorPalette.isPureBlack get() = background0 == Color.Black
 inline val ColorPalette.collapsedPlayerProgressBar
-    get() = if (isPureBlack) defaultDarkPalette.background0 else background2
-inline val ColorPalette.favoritesIcon get() = if (isDefault) red else accent
+    get() = if (isDefault && isDark) AleshaColors.mutedViolet.copy(alpha = 0.35f)
+        else if (isPureBlack) defaultDarkPalette.background0 else background2
+inline val ColorPalette.favoritesIcon get() = if (isDefault) AleshaColors.deepViolet else accent
 inline val ColorPalette.shimmer get() = if (isDefault) Color(0xff838383) else accent
 inline val ColorPalette.primaryButton get() = if (isPureBlack) Color(0xff272727) else background2
 

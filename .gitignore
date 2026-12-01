@@ -12,3 +12,6 @@ local.properties
 .kotlin/
 .gradle-user/
 vimusic-release.jks
+*.jks
+*.keystore
+*.p12

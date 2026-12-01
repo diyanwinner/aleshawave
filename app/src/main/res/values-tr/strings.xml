@@ -130,7 +130,7 @@
     <string name="no_browser_installed">İnternette gezinmek için bir uygulama bulunamadı</string>
     <string name="no_equalizer_installed">Sesi eşitleyecek bir uygulama bulunamadı</string>
     <string name="no_file_chooser_installed">Belge oluşturmak için bir uygulama bulunamadı</string>
-    <string name="no_battery_optimization_settings_found">Pil optimizasyon ayarları bulunamadı, lütfen ViMusic\'u manuel olarak beyaz listeye alın</string>
+    <string name="no_battery_optimization_settings_found">Pil optimizasyon ayarları bulunamadı, lütfen ALESHA WAVE\'u manuel olarak beyaz listeye alın</string>
 
     <string name="related_albums">İlgili albümler</string>
     <string name="similar_artists">Benzer sanatçılar</string>
@@ -248,7 +248,7 @@
     <string name="backup_description">Kişisel tercihler (yani tema modu) ve önbellek hariç tutulur.</string>
     <string name="backup_action_description">Veritabanını harici depolamaya aktar</string>
     <string name="restore">Geri Yükle</string>
-    <string name="restore_warning">Mevcut verilerin üzerine yazılacak.\nViMusic, veritabanını geri yükledikten sonra otomatik olarak kendini kapatacak.</string>
+    <string name="restore_warning">Mevcut verilerin üzerine yazılacak.\nALESHA WAVE, veritabanını geri yükledikten sonra otomatik olarak kendini kapatacak.</string>
     <string name="restore_description">Veritabanını harici depolama alanından içe aktar</string>
 
     <string name="other">Diğer</string>

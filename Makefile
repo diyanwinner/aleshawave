@@ -1,7 +1,7 @@
 .PHONY: build adbinstall release lint detekt clean
 
 NEWPIPEEXTRACTOR_REPO := https://github.com/TeamNewPipe/NewPipeExtractor
-NEWPIPEEXTRACTOR_REF := v0.26.3
+NEWPIPEEXTRACTOR_REF := caae86c943857cc6e1a762e3488d6a14e9cf7800
 NEWPIPEEXTRACTOR_DIR := build/newpipeextractor
 NEWPIPEEXTRACTOR_PATCH := patches/newpipeextractor.patch
 NEWPIPEEXTRACTOR_ANDROID10_PATCH := patches/newpipeextractor-android10.patch
@@ -24,7 +24,8 @@ detekt: $(NEWPIPEEXTRACTOR_DIR)
 
 $(NEWPIPEEXTRACTOR_DIR):
 	mkdir -p build
-	git clone --depth 1 --branch $(NEWPIPEEXTRACTOR_REF) $(NEWPIPEEXTRACTOR_REPO) $(NEWPIPEEXTRACTOR_DIR)
+	git clone --no-checkout $(NEWPIPEEXTRACTOR_REPO) $(NEWPIPEEXTRACTOR_DIR)
+	git -C $(NEWPIPEEXTRACTOR_DIR) checkout --detach $(NEWPIPEEXTRACTOR_REF)
 	@if [ -f "$(NEWPIPEEXTRACTOR_PATCH)" ]; then \
 		if git -C $(NEWPIPEEXTRACTOR_DIR) apply --check ../../$(NEWPIPEEXTRACTOR_PATCH); then \
 			git -C $(NEWPIPEEXTRACTOR_DIR) apply ../../$(NEWPIPEEXTRACTOR_PATCH); \

@@ -132,7 +132,7 @@
     <string name="no_browser_installed">Kan geen applicatie vinden om het internet te browsen</string>
     <string name="no_equalizer_installed">Kan geen applicatie vinden om audio bij te stellen</string>
     <string name="no_file_chooser_installed">Kan geen applicatie vinden om bestanden te maken</string>
-    <string name="no_battery_optimization_settings_found">Kan geen batterij optimalisatie instellingen vinden, maak handmatig een uitzondering voor ViMusic</string>
+    <string name="no_battery_optimization_settings_found">Kan geen batterij optimalisatie instellingen vinden, maak handmatig een uitzondering voor ALESHA WAVE</string>
 
     <string name="related_albums">Gerelateerde albums</string>
     <string name="similar_artists">Vergelijkbare artiesten</string>
@@ -259,7 +259,7 @@
     <string name="backup_description">Persoonlijke voorkeuren (bijvoorbeeld het thema) en de cache worden niet opgeslagen.</string>
     <string name="backup_action_description">Exporteer de database naar de externe opslag</string>
     <string name="restore">Herstellen</string>
-    <string name="restore_warning">Bestaande data zal worden vervangen. ViMusic sluit zichzelf automatisch nadat de database is hersteld.</string>
+    <string name="restore_warning">Bestaande data zal worden vervangen. ALESHA WAVE sluit zichzelf automatisch nadat de database is hersteld.</string>
     <string name="restore_description">Importeer de database van de externe opslag</string>
 
     <string name="other">Overig</string>

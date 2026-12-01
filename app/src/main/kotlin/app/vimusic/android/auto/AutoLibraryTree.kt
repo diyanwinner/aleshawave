@@ -63,8 +63,8 @@ class AutoLibraryTree(
                 .setSupportedCommands(AutoCommandHandler.ITEM_ACTIONS).build()).build())
     }
 
-    fun root(): MediaItem = folder("root", title = "ViMusic")
-    fun title(id: String): String = known(id)?.mediaMetadata?.title?.toString() ?: "ViMusic"
+    fun root(): MediaItem = folder("root", title = "ALESHA WAVE")
+    fun title(id: String): String = known(id)?.mediaMetadata?.title?.toString() ?: "ALESHA WAVE"
     private fun named(kind: String, resource: Int) = folder(kind, title = context.getString(resource))
     private fun icon(drawable: Int): Uri = Uri.parse("android.resource://${context.packageName}/$drawable")
 

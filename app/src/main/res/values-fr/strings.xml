@@ -270,7 +270,7 @@
     <string name="backup_folder">Dossier de sauvegarde</string>
     <string name="backup_folder_not_selected">Aucun dossier sélectionné</string>
     <string name="restore">Restauration</string>
-    <string name="restore_warning">Les données existantes seront écrasées. ViMusic se fermera automatiquement après la restauration de la base de données.</string>
+    <string name="restore_warning">Les données existantes seront écrasées. ALESHA WAVE se fermera automatiquement après la restauration de la base de données.</string>
     <string name="restore_description">Importer la base de données à partir du stockage externe</string>
     
     <string name="other">Divers</string>
