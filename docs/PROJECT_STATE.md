@@ -7,7 +7,7 @@ Updated: 2026-12-02 WIB. Status: development; no production release authorized.
 - [CI run 46764111055](https://github.com/diyanwinner/aleshawave/actions/runs/46764111055): success, 2026-12-02 05:57:42 WIB (6m 02s total).
 - [APK artifact](https://github.com/diyanwinner/aleshawave/actions/runs/46764111055/artifacts/15549896766): ZIP archive 32,904,756 bytes; SHA-256 `8d0593721142a2e5ac14d52ca757da4c42d975dc69fce762b289d5abdf64500f` (archive, not APK digest).
 - Verified package `com.aleshalabs.wave.debug`, versionName `0.1.0-DEBUG`, versionCode 15, APK Signature Scheme v2. Certificate `6dfdf53169ff195826563081ea9af414af5b731fafbb21825cf3d015565b20a9` matches the prior installed baseline. Keystore cleanup succeeded.
-- UI-04 code and CI complete; device layout, same-key upgrade and data retention still pending. No production release.
+- UI-04 code and CI complete. Owner confirmed on 2026-12-02 WIB that the APK updated directly over the installed prior debug build without uninstalling. Same-key in-place update is verified by owner report; UI-04 layout, explicit playlist/favorite/history retention and playback regression checks remain pending. No production release.
 
 ## Previous verified baseline
 - Branch: `wave-ui-01`. Tested code commit: `67bcf701d4064b461b076c4045ca62ba84926fc8`.
@@ -16,7 +16,7 @@ Updated: 2026-12-02 WIB. Status: development; no production release authorized.
 - Verified package `com.aleshalabs.wave.debug`, versionName `0.1.0-DEBUG`, versionCode 14, APK Signature Scheme v2 verified.
 - Certificate SHA-256 (public fingerprint, not a private key): `6dfdf53169ff195826563081ea9af414af5b731fafbb21825cf3d015565b20a9`. Expected and actual match. Temporary debug keystore cleanup succeeded.
 - UI changes and signing fixes are on the development branch only; master unchanged by this work. No permanent signed release or GitHub Release published in this milestone.
-- Owner confirmed the UI-03 APK is running on the phone and reported generally safe behavior. Screenshots show Home, Explore, Search, Settings, and full player. Playback/crash stress coverage and same-key update retention are not independently verified.
+- Owner confirmed the UI-03 APK is running on the phone and reported generally safe behavior. Screenshots show Home, Explore, Search, Settings, and full player. Playback/crash stress coverage and explicit data retention are not independently verified.
 
 ## Recent milestones
 | Milestone | Code checkpoint | Status |
@@ -24,7 +24,7 @@ Updated: 2026-12-02 WIB. Status: development; no production release authorized.
 | UI-01 | 655c698 | CI passed; initial player refinement |
 | UI-02 | bb10eb3 | CI passed; owner accepted redesigned player on phone |
 | UI-03 | 1ea17cf | CI passed; owner phone QC confirms new UI, with two requested refinements |
-| UPDATE-01 | b1382fc, 1f5663a, 67bcf70 | CI passed; new baseline installed; same-key update QC pending |
+| UPDATE-01 | b1382fc, 1f5663a, 67bcf70 | CI passed; owner confirmed successful in-place upgrade from versionCode 14 to 15; signing/update milestone complete, explicit data retention check pending |
 | UI-04 | 3219801 | Search horizontal tabs and compact Explore genre grid; CI passed, device QC pending |
 
 ## Decisions
@@ -38,14 +38,14 @@ Updated: 2026-12-02 WIB. Status: development; no production release authorized.
 - ALESHA DEVELOPMENT PROTOCOL V1: checkpoint every task, see AGENTS.md.
 
 ## Next action — UI-04 phone QC
-1. CI checks passed and recorded above. Download the verified UI-04 artifact and extract the APK.
-2. Owner installs the new APK over the installed persistent-debug baseline WITHOUT uninstalling. Backup important data first; if installer rejects update, stop and report. Compare playlists/favorites/history and confirm retention.
+1. CI passed; owner confirmed UI-04 installed as an in-place update without uninstalling. Do not repeat signing setup or migration.
+2. Compare playlists/favorites/history and confirm retention.
 3. Search: Daring/Pustaka horizontal tabs, back button, typing, keyboard, suggestions, history and local results; switching modes preserves query. Explore: two full compact genre cards across portrait, all genres accessible by scrolling, correct click targets, album/trending sections and loading placeholders.
-4. Check playback and mini/full player remain unchanged; report any reproducible crash. Confirm exact device results before closing UI-04 and UPDATE-01.
+4. Check playback and mini/full player remain unchanged; report any reproducible crash. Confirm exact device results before closing UI-04; UPDATE-01 signing and in-place install are verified.
 5. Consider BUG-01 only with reproduction evidence; OTA-01 remains future work.
 
 ## Open limitations
-- UI-04 device QC pending; first same-key in-place update not confirmed.
+- First same-key in-place update confirmed by owner. UI-04 layout, explicit data retention and playback regression checks pending.
 - BUG-01 intermittent crash from older build: no reproducible log, root cause unknown.
 - Settings and search-result navigation still use legacy layouts; outside requested scope.
 - Permanent release QC and OTA not completed.
