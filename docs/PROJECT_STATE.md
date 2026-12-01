@@ -2,7 +2,14 @@
 
 Updated: 2026-12-02 WIB. Status: development; no production release authorized.
 
-## Verified checkpoint
+## Latest verified UI-04 build
+- Tested code commit: `32198011643786457b6e2c2f1afe32350cba2d7f` on `wave-ui-01`.
+- [CI run 46764111055](https://github.com/diyanwinner/aleshawave/actions/runs/46764111055): success, 2026-12-02 05:57:42 WIB (6m 02s total).
+- [APK artifact](https://github.com/diyanwinner/aleshawave/actions/runs/46764111055/artifacts/15549896766): ZIP archive 32,904,756 bytes; SHA-256 `8d0593721142a2e5ac14d52ca757da4c42d975dc69fce762b289d5abdf64500f` (archive, not APK digest).
+- Verified package `com.aleshalabs.wave.debug`, versionName `0.1.0-DEBUG`, versionCode 15, APK Signature Scheme v2. Certificate `6dfdf53169ff195826563081ea9af414af5b731fafbb21825cf3d015565b20a9` matches the prior installed baseline. Keystore cleanup succeeded.
+- UI-04 code and CI complete; device layout, same-key upgrade and data retention still pending. No production release.
+
+## Previous verified baseline
 - Branch: `wave-ui-01`. Tested code commit: `67bcf701d4064b461b076c4045ca62ba84926fc8`.
 - [CI run 46700600595](https://github.com/diyanwinner/aleshawave/actions/runs/46700600595): success, 2026-12-02 00:17:56 WIB (4m 27s total).
 - [Artifact app-debug.apk](https://github.com/diyanwinner/aleshawave/actions/runs/46700600595/artifacts/15517177678): ZIP archive 32,896,576 bytes, expires 2027-03-02 WIB. Archive SHA-256: `d5b78f14f6ca66599c9116a067d08cb5582d20f2c93db03327c5afbdaf7dbb6c` (not the extracted APK digest).
@@ -18,7 +25,7 @@ Updated: 2026-12-02 WIB. Status: development; no production release authorized.
 | UI-02 | bb10eb3 | CI passed; owner accepted redesigned player on phone |
 | UI-03 | 1ea17cf | CI passed; owner phone QC confirms new UI, with two requested refinements |
 | UPDATE-01 | b1382fc, 1f5663a, 67bcf70 | CI passed; new baseline installed; same-key update QC pending |
-| UI-04 | Current code change after afac493 | Search horizontal tabs and compact Explore genre grid; CI/device QC pending |
+| UI-04 | 3219801 | Search horizontal tabs and compact Explore genre grid; CI passed, device QC pending |
 
 ## Decisions
 - Direct GitHub edits plus GitHub Actions are preferred for focused changes; no Codex used for these UI/signing changes.
@@ -30,15 +37,15 @@ Updated: 2026-12-02 WIB. Status: development; no production release authorized.
 - Debug versionCode 15 for first same-key upgrade test; release versionCode remains 14. Signing identity and workflow unchanged.
 - ALESHA DEVELOPMENT PROTOCOL V1: checkpoint every task, see AGENTS.md.
 
-## Next action — UI-04 build and phone QC
-1. Verify latest UI-04 CI: successful compilation, expected certificate unchanged, debug package unchanged, versionCode 15, artifact available. Record exact tested code SHA and run in this checkpoint.
+## Next action — UI-04 phone QC
+1. CI checks passed and recorded above. Download the verified UI-04 artifact and extract the APK.
 2. Owner installs the new APK over the installed persistent-debug baseline WITHOUT uninstalling. Backup important data first; if installer rejects update, stop and report. Compare playlists/favorites/history and confirm retention.
 3. Search: Daring/Pustaka horizontal tabs, back button, typing, keyboard, suggestions, history and local results; switching modes preserves query. Explore: two full compact genre cards across portrait, all genres accessible by scrolling, correct click targets, album/trending sections and loading placeholders.
 4. Check playback and mini/full player remain unchanged; report any reproducible crash. Confirm exact device results before closing UI-04 and UPDATE-01.
 5. Consider BUG-01 only with reproduction evidence; OTA-01 remains future work.
 
 ## Open limitations
-- UI-04 CI and device QC pending; first same-key in-place update not confirmed.
+- UI-04 device QC pending; first same-key in-place update not confirmed.
 - BUG-01 intermittent crash from older build: no reproducible log, root cause unknown.
 - Settings and search-result navigation still use legacy layouts; outside requested scope.
 - Permanent release QC and OTA not completed.
