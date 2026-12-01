@@ -27,6 +27,39 @@ provide signatures or official checksum manifests, verify those independently
 before adding Gradle verification entries. Record exceptions individually;
 do not add broad exclusions.
 
+## WAVE-DEPENDENCY-02 repository checks
+
+The `logback-android:3.0.0` POM is available from Maven Central and absent at
+the corresponding JitPack URL; its `com.github` group alone does not imply a
+JitPack download. KatHttp3 and MonetCompat POMs identify their GitHub source
+repositories and are served by JitPack. NanoJSON's JitPack coordinate uses
+the TeamNewPipe fork commit `e9d656ddb49a412a5a0a5d5ef20ca7ef09549996`,
+whose GitHub commit page exists; its POM still refers to the original
+`mmastrac/nanojson` SCM, so source attribution must account for that fork.
+JitPack did not provide a `.asc` signature for the checked MonetCompat AAR.
+These checks establish repository candidates, not binary authenticity.
+
+The owner supplied the ZIP from audit run `46678002112` (artifact
+`15505507401`). Its SHA-256 is
+`20b718c2d039c82792f7221d0395f6edcafd750756aab8dfdd328ab069738c56`.
+Direct XML inspection confirms 920 components, 1,515 Gradle-generated SHA-256
+entries, zero trusted PGP key entries, and a log ending in 413 successful
+Gradle tasks. The ZIP contains no unsigned APKs; it contains the candidate
+metadata, resolution log, and warning README. The owner's GitHub ZIP digest
+comparison is accepted as a transfer-integrity observation, not publisher
+proof.
+
+`tools/review_dependency_candidate.py` compares candidate entries with
+publisher `.sha256` files at the actual Maven Central path. For the ten
+`com.github.*` artifact entries, four match Maven Central checksums:
+logback-android AAR and POM, and Caffeine JAR and Gradle module metadata.
+The remaining six (KatHttp3, MonetCompat, NanoJSON) have no Maven Central
+checksum at those coordinates. There is no proven mismatch. JitPack's lack of
+independent signatures or reproducible binary comparisons remains unresolved.
+Publisher checksum matches are useful corroboration but do not by themselves
+authenticate a publisher key or justify copying all generated hashes into
+trusted Gradle verification metadata.
+
 `.github/workflows/dependency-audit.yml` is a separate manual workflow with
 read-only permissions and no signing environment or secrets. It can inventory
 the graph, attempt both unsigned builds, and upload an explicitly **untrusted**
