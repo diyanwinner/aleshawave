@@ -53,8 +53,12 @@ jobs:
           test -n "$apksigner"
           test -n "$aapt"
           expected="$(keytool -exportcert -storetype JKS -keystore "$ALESHA_WAVE_DEBUG_KEYSTORE_PATH" -storepass android -alias androiddebugkey | sha256sum | cut -d' ' -f1)"
-          certs="$("$apksigner" verify --print-certs "$apk")"
-          actual="$(printf '%s\n' "$certs" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -n 1)"
+          certs="$("$apksigner" verify --verbose --print-certs "$apk")"
+          printf '%s\n' "$certs"
+          # Support both legacy and Build Tools 37 signer labels.
+          # Exclude source-stamp and public-key digests; require every
+          # reported signing certificate to match our single debug identity.
+          actual="$(printf '%s\n' "$certs" | sed -nE '/^[[:space:]]*Source Stamp/!s/^[[:space:]]*.*[Ss]igner.*certificate SHA-256 digest:[[:space:]]*([0-9a-fA-F]{64})[[:space:]]*$/\1/p' | tr '[:upper:]' '[:lower:]' | sort -u)"
           printf 'Expected certificate SHA-256: %s\n' "$expected"
           printf 'APK certificate SHA-256: %s\n' "$actual"
           if [ -z "$actual" ] || [ "${expected,,}" != "${actual,,}" ]; then
