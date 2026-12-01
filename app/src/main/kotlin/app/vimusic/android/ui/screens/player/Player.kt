@@ -49,6 +49,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -96,7 +97,6 @@ import app.vimusic.compose.routing.OnGlobalRoute
 import app.vimusic.core.ui.Dimensions
 import app.vimusic.core.ui.LocalAppearance
 import app.vimusic.core.ui.ThumbnailRoundness
-import app.vimusic.core.ui.collapsedPlayerProgressBar
 import app.vimusic.core.ui.utils.isLandscape
 import app.vimusic.core.ui.utils.px
 import app.vimusic.core.ui.utils.roundedShape
@@ -104,7 +104,6 @@ import app.vimusic.core.ui.utils.songBundle
 import app.vimusic.providers.youtubemusic.innertube.models.NavigationEndpoint
 import app.vimusic.android.ui.components.RetryingAsyncImage as AsyncImage
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlin.math.absoluteValue
 
 @Composable
 fun Player(
@@ -212,17 +211,28 @@ fun Player(
                     }
                     .fillMaxSize()
                     .clip(shape)
-                    .background(colorPalette.background1)
-                    .drawBehind {
-                        drawRect(
-                            color = colorPalette.collapsedPlayerProgressBar,
-                            topLeft = Offset.Zero,
-                            size = Size(
-                                width = runCatching {
-                                    size.width * (position.toFloat() / duration.absoluteValue)
-                                }.getOrElse { 0f },
-                                height = size.height
+                    .background(
+                        Brush.horizontalGradient(
+                            listOf(
+                                lerp(colorPalette.background1, colorPalette.accent, 0.10f),
+                                colorPalette.background1
                             )
+                        )
+                    )
+                    .drawBehind {
+                        val progress = if (duration > 0L) {
+                            (position.toFloat() / duration.toFloat()).coerceIn(0f, 1f)
+                        } else 0f
+                        val trackHeight = 3.dp.toPx()
+                        drawRect(
+                            color = colorPalette.accent.copy(alpha = 0.16f),
+                            topLeft = Offset.Zero,
+                            size = Size(size.width, trackHeight)
+                        )
+                        drawRect(
+                            color = colorPalette.accent,
+                            topLeft = Offset.Zero,
+                            size = Size(size.width * progress, trackHeight)
                         )
                     }
                     .then(innerModifier)
@@ -258,7 +268,7 @@ fun Player(
                     ) { text ->
                         BasicText(
                             text = text,
-                            style = typography.xs.semiBold,
+                            style = typography.s.semiBold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -275,7 +285,7 @@ fun Player(
                             ) {
                                 BasicText(
                                     text = text,
-                                    style = typography.xs.semiBold.secondary,
+                                    style = typography.xs.secondary,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
@@ -313,6 +323,9 @@ fun Player(
 
                     Box(
                         modifier = Modifier
+                            .size(40.dp)
+                            .clip(CircleShape)
+                            .background(colorPalette.accent)
                             .clickable(
                                 onClick = {
                                     if (shouldBePlaying) binder?.player?.pause()
@@ -324,13 +337,11 @@ fun Player(
                                 indication = ripple(bounded = false),
                                 interactionSource = remember { MutableInteractionSource() }
                             )
-                            .clip(CircleShape)
                     ) {
                         AnimatedPlayPauseButton(
                             playing = shouldBePlaying,
                             modifier = Modifier
                                 .align(Alignment.Center)
-                                .padding(horizontal = 4.dp, vertical = 8.dp)
                                 .size(23.dp)
                         )
                     }
@@ -363,7 +374,8 @@ fun Player(
             .clip(shape)
             .background(
                 Brush.verticalGradient(
-                    0.5f to colorPalette.background1,
+                    0f to lerp(colorPalette.background1, colorPalette.accent, if (colorPalette.isDark) 0.20f else 0.08f),
+                    0.55f to colorPalette.background1,
                     1f to colorPalette.background0
                 )
             )

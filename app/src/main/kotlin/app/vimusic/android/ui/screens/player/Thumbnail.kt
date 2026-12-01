@@ -20,6 +20,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
@@ -149,7 +150,7 @@ fun Thumbnail(
         label = ""
     ) { currentWindow ->
         val shadowElevation by animateDpAsState(
-            targetValue = if (window == currentWindow) 8.dp else 0.dp,
+            targetValue = if (window == currentWindow) 12.dp else 0.dp,
             animationSpec = tween(
                 durationMillis = 500,
                 easing = LinearEasing
@@ -171,6 +172,7 @@ fun Thumbnail(
                     clip = false
                 )
                 .clip(thumbnailShape)
+                .border(1.dp, colorPalette.accent.copy(alpha = 0.20f), thumbnailShape)
         ) {
             var height by remember { mutableIntStateOf(0) }
 

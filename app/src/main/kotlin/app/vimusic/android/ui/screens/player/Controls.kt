@@ -46,6 +46,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.fastForEachIndexed
 import androidx.media3.common.Player
 import app.vimusic.android.Database
@@ -93,7 +94,7 @@ fun Controls(
     val playButtonRadius by shouldBePlayingTransition.animateDp(
         transitionSpec = { tween(durationMillis = 100, easing = LinearEasing) },
         label = "playPauseRoundness",
-        targetValueByState = { if (it) 16.dp else 32.dp }
+        targetValueByState = { if (it) 24.dp else 36.dp }
     )
 
     if (media != null && binder != null) when (layout) {
@@ -189,8 +190,8 @@ private fun ClassicControls(
                             binder.player.play()
                         }
                     }
-                    .background(colorPalette.background2)
-                    .size(64.dp)
+                    .background(colorPalette.accent)
+                    .size(68.dp)
             ) {
                 AnimatedPlayPauseButton(
                     playing = shouldBePlaying,
@@ -235,7 +236,7 @@ private fun ModernControls(
     setLikedAt: (Long?) -> Unit,
     playButtonRadius: Dp,
     modifier: Modifier = Modifier,
-    controlHeight: Dp = 64.dp
+    controlHeight: Dp = 68.dp
 ) {
     val previousButtonContent: @Composable RowScope.() -> Unit = {
         SkipButton(
@@ -380,16 +381,19 @@ private fun MediaInfo(media: UiMedia) {
         }
     }
 
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
         AnimatedContent(
             targetState = media.title,
             transitionSpec = { fadeIn() togetherWith fadeOut() },
             label = ""
         ) { title ->
-            FadingRow(modifier = Modifier.fillMaxWidth(0.75f)) {
+            FadingRow(modifier = Modifier.fillMaxWidth(0.94f)) {
                 BasicText(
                     text = title,
-                    style = typography.l.bold,
+                    style = typography.l.bold.copy(fontSize = 24.sp),
                     maxLines = 1
                 )
             }
@@ -403,7 +407,7 @@ private fun MediaInfo(media: UiMedia) {
             state?.let { artists ->
                 FadingRow(
                     modifier = Modifier
-                        .fillMaxWidth(0.75f)
+                        .fillMaxWidth(0.90f)
                         .heightIn(maxHeight.px.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -434,7 +438,7 @@ private fun MediaInfo(media: UiMedia) {
                     }
                 }
             } ?: FadingRow(
-                modifier = Modifier.fillMaxWidth(0.75f),
+                modifier = Modifier.fillMaxWidth(0.90f),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 BasicText(
