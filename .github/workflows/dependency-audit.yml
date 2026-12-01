@@ -1,0 +1,50 @@
+name: Dependency audit candidate
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    if: github.repository == 'diyanwinner/aleshawave' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
+        with:
+          cache-disabled: true
+      - name: Inventory and bootstrap untrusted checksum candidate
+        id: bootstrap
+        shell: bash
+        run: |
+          set -euo pipefail
+          make build/newpipeextractor
+          export GRADLE_USER_HOME="$RUNNER_TEMP/wave-audit-gradle"
+          mkdir -p dependency-audit
+          NEWPIPE_EXTRACTOR_DIR=build/newpipeextractor ./gradlew --no-daemon --no-build-cache --no-configuration-cache --write-verification-metadata sha256 :app:dependencies :app:buildEnvironment assembleHttp3UnsignedQc assembleHttp2OnlyUnsignedQc > dependency-audit/resolution.log 2>&1
+      - name: Collect candidate for independent publisher review
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dependency-audit
+          if [ -f gradle/verification-metadata.xml ]; then
+            cp gradle/verification-metadata.xml dependency-audit/UNTRUSTED-verification-metadata.xml
+          fi
+          printf '%s\n' 'Generated checksums are inventory candidates only. Compare with publisher signatures, official checksums, or reproducible source builds before review.' > dependency-audit/README.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: dependency-audit-untrusted-candidate
+          path: dependency-audit/
+          if-no-files-found: error
+          retention-days: 14
