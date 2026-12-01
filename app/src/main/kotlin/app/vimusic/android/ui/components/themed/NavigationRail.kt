@@ -279,14 +279,14 @@ inline fun NavigationRail(
                     }
 
                     val textColor by transition.animateColor(label = "") {
-                        if (it == index) colorPalette.text else colorPalette.textDisabled
+                        if (it == index) colorPalette.accent else colorPalette.textDisabled
                     }
 
                     val iconContent: @Composable () -> Unit = {
                         Image(
                             painter = painterResource(tab.icon),
                             contentDescription = null,
-                            colorFilter = ColorFilter.tint(colorPalette.text),
+                            colorFilter = ColorFilter.tint(colorPalette.accent),
                             modifier = Modifier
                                 .vertical(enabled = !isLandscape)
                                 .graphicsLayer {

@@ -48,7 +48,7 @@ fun AnimatedPlayPauseButton(
     LottieAnimationWithPlaceholder(
         lottieCompositionResult = result,
         progress = progress,
-        tint = colorPalette.text,
+        tint = colorPalette.onAccent,
         placeholder = if (playing) R.drawable.play else R.drawable.pause,
         modifier = modifier
     )

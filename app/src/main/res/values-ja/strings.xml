@@ -131,7 +131,7 @@
     <string name="no_browser_installed">インターネットを閲覧するためのアプリが見つかりませんでした</string>
     <string name="no_equalizer_installed">イコライザーが見つかりませんでした</string>
     <string name="no_file_chooser_installed">ドキュメントを作成するアプリケーションが見つかりませんでした</string>
-    <string name="no_battery_optimization_settings_found">バッテリー最適化設定が見つかりませんでした\nViMusicを手動で設定してください</string>
+    <string name="no_battery_optimization_settings_found">バッテリー最適化設定が見つかりませんでした\nALESHA WAVEを手動で設定してください</string>
 
     <string name="related_albums">関連アルバム</string>
     <string name="similar_artists">類似したアーティスト</string>
@@ -258,7 +258,7 @@
     <string name="backup_description">個人的な設定(テーマ モードなど)とキャッシュは除外されます</string>
     <string name="backup_action_description">データベースを外部ストレージにエクスポートします</string>
     <string name="restore">復元</string>
-    <string name="restore_warning">既存のデータは上書きされます\nデータベースの復元後、ViMusic は自動的に終了します</string>
+    <string name="restore_warning">既存のデータは上書きされます\nデータベースの復元後、ALESHA WAVE は自動的に終了します</string>
     <string name="restore_description">データベースを外部ストレージからインポートします</string>
 
     <string name="other">その他</string>

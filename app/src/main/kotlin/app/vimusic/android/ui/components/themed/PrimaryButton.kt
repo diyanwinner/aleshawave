@@ -30,13 +30,17 @@ fun PrimaryButton(
         modifier = modifier
             .clip(16.dp.roundedShape)
             .clickable(enabled = enabled, onClick = onClick)
-            .background(colorPalette.primaryButton)
+            .background(if (colorPalette.isDark && colorPalette.isDefault) colorPalette.accent
+                else colorPalette.primaryButton)
             .size(62.dp)
     ) {
         Image(
             painter = painterResource(icon),
             contentDescription = null,
-            colorFilter = ColorFilter.tint(colorPalette.text),
+            colorFilter = ColorFilter.tint(
+                if (colorPalette.isDark && colorPalette.isDefault) colorPalette.onAccent
+                else colorPalette.text
+            ),
             modifier = Modifier
                 .align(Alignment.Center)
                 .size(20.dp)

@@ -68,7 +68,7 @@ fun SeekBar(
     onSeekTo: (Long) -> Unit,
     modifier: Modifier = Modifier,
     poiTimestamp: Long? = null,
-    color: Color = LocalAppearance.current.colorPalette.text,
+    color: Color = LocalAppearance.current.colorPalette.accent,
     backgroundColor: Color = LocalAppearance.current.colorPalette.background2,
     shape: Shape = 8.dp.roundedShape,
     isActive: Boolean = false,

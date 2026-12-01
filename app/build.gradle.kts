@@ -1,5 +1,5 @@
 import org.jetbrains.kotlin.compose.compiler.gradle.ComposeFeatureFlag
-import kotlin.random.Random
+import java.io.File
 
 plugins {
     id("com.android.application")
@@ -9,14 +9,9 @@ plugins {
 }
 
 android {
-    val debugNameSuffix = buildString {
-        val alphabet = "abcdefghijklmnopqrstuvwxyz0123456789"
-        repeat(6) { append(alphabet[Random.nextInt(alphabet.length)]) }
-    }
+    val codeNamespace = "app.vimusic.android"
 
-    val appId = "app.vimusic.android"
-
-    namespace = appId
+    namespace = codeNamespace
     compileSdk {
         version = release(37) {
             minorApiLevel = 1
@@ -24,12 +19,12 @@ android {
     }
 
     defaultConfig {
-        applicationId = appId
+        applicationId = "com.aleshalabs.wave"
 
         minSdk = 24
         targetSdk = 36
 
-        versionCode = System.getenv("ANDROID_VERSION_CODE")?.toIntOrNull() ?: 13
+        versionCode = 14
         versionName = project.version.toString()
 
         multiDexEnabled = true
@@ -63,10 +58,10 @@ android {
             keyPassword = System.getenv("ANDROID_NIGHTLY_KEYSTORE_PASSWORD")
         }
         create("release") {
-            storeFile = rootProject.file("vimusic-release.jks")
-            storePassword = providers.gradleProperty("VIMUSIC_KEYSTORE_PASSWORD").orNull
-            keyAlias = providers.gradleProperty("VIMUSIC_KEY_ALIAS").orNull ?: "vimusic"
-            keyPassword = providers.gradleProperty("VIMUSIC_KEY_PASSWORD").orNull
+            storeFile = System.getenv("ALESHA_WAVE_KEYSTORE_PATH")?.takeIf(String::isNotBlank)?.let(::file)
+            storePassword = System.getenv("ALESHA_WAVE_KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("ALESHA_WAVE_KEY_ALIAS")
+            keyPassword = System.getenv("ALESHA_WAVE_KEY_PASSWORD")
         }
     }
 
@@ -74,14 +69,13 @@ android {
         debug {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-DEBUG"
-            manifestPlaceholders["appName"] = "ViMusic $debugNameSuffix Debug"
+            manifestPlaceholders["appName"] = "ALESHA WAVE"
         }
 
         release {
-            versionNameSuffix = "-RELEASE"
             isMinifyEnabled = true
             isShrinkResources = true
-            manifestPlaceholders["appName"] = "ViMusic"
+            manifestPlaceholders["appName"] = "ALESHA WAVE"
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -95,7 +89,7 @@ android {
 
             applicationIdSuffix = ".nightly"
             versionNameSuffix = "-NIGHTLY"
-            manifestPlaceholders["appName"] = "ViMusic Nightly"
+            manifestPlaceholders["appName"] = "ALESHA WAVE"
             signingConfig = signingConfigs.findByName("ci")
         }
     }
@@ -125,6 +119,31 @@ android {
         // Translations are maintained independently from source changes; missing
         // locales must not block verification of Android/API correctness.
         disable += "MissingTranslation"
+    }
+}
+
+val verifyReleaseSigning = tasks.register("verifyReleaseSigning") {
+    group = "verification"
+    description = "Fails release builds when owner-controlled signing credentials are unavailable."
+    doLast {
+        val required = listOf(
+            "ALESHA_WAVE_KEYSTORE_PATH",
+            "ALESHA_WAVE_KEYSTORE_PASSWORD",
+            "ALESHA_WAVE_KEY_ALIAS",
+            "ALESHA_WAVE_KEY_PASSWORD"
+        )
+        check(required.all { !System.getenv(it).isNullOrBlank() }) {
+            "Release signing is not configured. Set all ALESHA_WAVE signing environment variables."
+        }
+        check(File(System.getenv("ALESHA_WAVE_KEYSTORE_PATH")).let { it.isFile && it.canRead() }) {
+            "The release keystore is unavailable or unreadable."
+        }
+    }
+}
+
+tasks.configureEach {
+    if (name.matches(Regex("pre.*ReleaseBuild"))) {
+        dependsOn(verifyReleaseSigning)
     }
 }
 

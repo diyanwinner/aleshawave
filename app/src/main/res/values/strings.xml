@@ -132,7 +132,7 @@
     <string name="no_browser_installed">Couldn\'t find an application to browse the internet</string>
     <string name="no_equalizer_installed">Couldn\'t find an application to equalize audio</string>
     <string name="no_file_chooser_installed">Couldn\'t find an application to create documents</string>
-    <string name="no_battery_optimization_settings_found">Couldn\'t find battery optimization settings, please whitelist ViMusic manually</string>
+    <string name="no_battery_optimization_settings_found">Couldn\'t find battery optimization settings, please whitelist ALESHA WAVE manually</string>
 
     <string name="related_albums">Related albums</string>
     <string name="similar_artists">Similar artists</string>
@@ -176,6 +176,11 @@
 
     <string name="search_placeholder">Enter a name</string>
     <string name="format_version_credits">v%1$s • Forked from vfsfitvnm by haturatu</string>
+    <string name="brand_about_description">ALESHA WAVE • Sound Without Noise.\nBy ALESHA Labs • v%1$s</string>
+    <string name="brand_source">ALESHA WAVE source code</string>
+    <string name="brand_credits">Credits and license</string>
+    <string name="brand_upstream">ViMusic upstream</string>
+    <string name="brand_license">GPL-3.0 license</string>
     <string name="social">Social</string>
     <string name="contact">Contact</string>
     <string name="github">GitHub</string>
@@ -270,7 +275,7 @@
     <string name="backup_folder">Backup folder</string>
     <string name="backup_folder_not_selected">No folder selected</string>
     <string name="restore">Restore</string>
-    <string name="restore_warning">Existing data will be overwritten.\nViMusic will automatically close itself after restoring the database.</string>
+    <string name="restore_warning">Existing data will be overwritten.\nALESHA WAVE will automatically close itself after restoring the database.</string>
     <string name="restore_description">Import the database from the external storage</string>
 
     <string name="other">Other</string>

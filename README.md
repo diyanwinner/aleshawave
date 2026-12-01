@@ -132,18 +132,10 @@ This project and its contents are not affiliated with, funded, authorized, endor
 Any trademark, service mark, trade name, or other intellectual property rights used in this project are owned by the respective owners.
 
 ## Maintainers
-If you plan to maintain or release this app yourself, generate your own signing certificate before creating a release build:
+ALESHA WAVE release identity, owner-controlled signing, and migration instructions are in
+[docs/WAVE-SIGN-01.md](docs/WAVE-SIGN-01.md). Release builds require signing credentials
+from environment variables and fail if they are absent. Keep the permanent keystore and
+its encrypted backups outside the repository and disposable build environments.
 
-```bash
-keytool -genkeypair -v -keystore vimusic-release.jks -keyalg RSA -keysize 4096 -validity 10000 -alias vimusic
-```
-
-For `make release`, set the signing properties in `~/.gradle/gradle.properties`:
-
-```
-VIMUSIC_KEYSTORE_PASSWORD=your_password
-VIMUSIC_KEY_PASSWORD=your_password
-VIMUSIC_KEY_ALIAS=vimusic
-```
-
-When updating the app version, bump the `version` value in `gradle.properties`.
+For each release, update `version` in `gradle.properties` and increment `versionCode`
+in `app/build.gradle.kts` before creating the matching `v<version>` tag.

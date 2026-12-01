@@ -129,7 +129,7 @@
     <string name="no_browser_installed">Tidak dapat menemukan aplikasi untuk menjelajah internet</string>
     <string name="no_equalizer_installed">Tidak dapat menemukan aplikasi untuk melakukan ekualisasi audio</string>
     <string name="no_file_chooser_installed">Tidak dapat menemukan aplikasi untuk membuat dokumen</string>
-    <string name="no_battery_optimization_settings_found">Tidak dapat menemukan pengaturan optimisasi baterai, harap daftarkan ViMusic secara manual</string>
+    <string name="no_battery_optimization_settings_found">Tidak dapat menemukan pengaturan optimisasi baterai, harap daftarkan ALESHA WAVE secara manual</string>
 
     <string name="related_albums">Album terkait</string>
     <string name="similar_artists">Artis serupa</string>
@@ -169,6 +169,11 @@
 
     <string name="search_placeholder">Masukkan nama</string>
     <string name="format_version_credits">v%1$s • Di-fork dari vfsfitvnm oleh haturatu</string>
+    <string name="brand_about_description">ALESHA WAVE • Sound Without Noise.\nDari ALESHA Labs • v%1$s</string>
+    <string name="brand_source">Kode sumber ALESHA WAVE</string>
+    <string name="brand_credits">Atribusi dan lisensi</string>
+    <string name="brand_upstream">ViMusic hulu</string>
+    <string name="brand_license">Lisensi GPL-3.0</string>
     <string name="social">Sosial</string>
     <string name="contact">Kontak</string>
     <string name="github">GitHub</string>
@@ -244,7 +249,7 @@
     <string name="backup_description">Preferensi pribadi (mis. mode tema) dan cache dikecualikan.</string>
     <string name="backup_action_description">Ekspor database ke penyimpanan eksternal</string>
     <string name="restore">Pulihkan</string>
-    <string name="restore_warning">Data yang ada akan ditimpa.\nViMusic akan otomatis menutup dirinya sendiri setelah memulihkan database.</string>
+    <string name="restore_warning">Data yang ada akan ditimpa.\nALESHA WAVE akan otomatis menutup dirinya sendiri setelah memulihkan database.</string>
     <string name="restore_description">Impor database dari penyimpanan eksternal</string>
 
     <string name="other">Lainnya</string>

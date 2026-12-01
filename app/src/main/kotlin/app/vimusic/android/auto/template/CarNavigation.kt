@@ -48,7 +48,7 @@ internal object CarNavigation {
 
 private class CarBrowseLimitScreen(from: Screen, private val client: CarMediaClient) : Screen(from.carContext) {
     override fun onGetTemplate(): Template = MessageTemplate.Builder(carContext.getString(R.string.auto_navigation_limit))
-        .setHeader(CarUi.header(this, "ViMusic"))
+        .setHeader(CarUi.header(this, "ALESHA WAVE"))
         .addAction(Action.Builder().setTitle(carContext.getString(R.string.auto_back)).setOnClickListener { screenManager.pop() }.build())
         .addAction(Action.Builder().setTitle(carContext.getString(R.string.auto_search)).setOnClickListener { CarNavigation.search(this, client) }.build())
         .build()

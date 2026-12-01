@@ -3,7 +3,7 @@ package app.vimusic.android.preferences
 import app.vimusic.android.GlobalPreferencesHolder
 
 internal object OldPreferences : GlobalPreferencesHolder() {
-    val oldColorPaletteName by enum(ColorPaletteName.Dynamic, "colorPaletteName")
+    val oldColorPaletteName by enum(ColorPaletteName.Default, "colorPaletteName")
     val oldColorPaletteMode by enum(ColorPaletteMode.System, "colorPaletteMode")
 
     enum class ColorPaletteName {

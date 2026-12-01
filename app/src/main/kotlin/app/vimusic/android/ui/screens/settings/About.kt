@@ -62,6 +62,7 @@ import kotlin.time.toJavaDuration
 private val VERSION_NAME = BuildConfig.VERSION_NAME.substringBeforeLast("-")
 private const val REPO_OWNER = "haturatu"
 private const val REPO_NAME = "ViMusic"
+private const val BRAND_REPO_URL = "https://github.com/diyanwinner/aleshawave"
 
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 private val permission = Manifest.permission.POST_NOTIFICATIONS
@@ -76,7 +77,7 @@ class VersionCheckWorker(
         fun upsert(context: Context, period: Duration?) = runCatching {
             val workManager = WorkManager.getInstance(context)
 
-            if (period == null) {
+            if (!BuildConfig.DEBUG || period == null) {
                 workManager.cancelAllWorkByTag(WORK_TAG)
                 return@runCatching
             }
@@ -102,6 +103,7 @@ class VersionCheckWorker(
     }
 
     override suspend fun doWork(): Result = with(applicationContext) {
+        if (!BuildConfig.DEBUG) return Result.success()
         if (isAtLeastAndroid13 && !hasPermission(permission)) return Result.retry()
 
         val result = withContext(Dispatchers.IO) {
@@ -169,7 +171,7 @@ private suspend fun Version.getNewerVersion(
 fun About() = SettingsCategoryScreen(
     title = stringResource(R.string.about),
     description = stringResource(
-        R.string.format_version_credits,
+        R.string.brand_about_description,
         VERSION_NAME
     )
 ) {
@@ -192,10 +194,23 @@ fun About() = SettingsCategoryScreen(
     SettingsGroup(title = stringResource(R.string.social)) {
         SettingsEntry(
             title = stringResource(R.string.github),
-            text = stringResource(R.string.view_source),
+            text = stringResource(R.string.brand_source),
             onClick = {
-                uriHandler.openUri("https://github.com/$REPO_OWNER/$REPO_NAME")
+                uriHandler.openUri(BRAND_REPO_URL)
             }
+        )
+    }
+
+    SettingsGroup(title = stringResource(R.string.brand_credits)) {
+        SettingsEntry(
+            title = stringResource(R.string.brand_upstream),
+            text = stringResource(R.string.format_version_credits, VERSION_NAME),
+            onClick = { uriHandler.openUri("https://github.com/$REPO_OWNER/$REPO_NAME") }
+        )
+        SettingsEntry(
+            title = stringResource(R.string.brand_license),
+            text = "GPL-3.0",
+            onClick = { uriHandler.openUri("$BRAND_REPO_URL/blob/master/LICENSE") }
         )
     }
 
@@ -223,6 +238,9 @@ fun About() = SettingsCategoryScreen(
         )
     }
 
+    // WAVE-OTA-01 will provide an ALESHA-owned release source. Keep the
+    // upstream checker reachable only in debug builds until then.
+    if (BuildConfig.DEBUG) {
     var newVersionDialogOpened by rememberSaveable { mutableStateOf(false) }
 
     SettingsGroup(title = stringResource(R.string.version)) {
@@ -288,5 +306,6 @@ fun About() = SettingsCategoryScreen(
             text = stringResource(R.string.up_to_date),
             style = typography.xs.semiBold.center
         ) else CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
+    }
     }
 }
