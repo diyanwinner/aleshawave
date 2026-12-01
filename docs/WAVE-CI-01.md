@@ -22,9 +22,12 @@ their official tags. Gradle configuration and build caches are disabled.
 before accessing signing secrets until checksums for all resolved artifacts,
 including JitPack, are independently verified and reviewed. Do not trust
 checksums generated solely from the downloaded artifacts being checked.
+The separate unsigned build and signing jobs are detailed in
+`docs/WAVE-CI-01B.md`.
 
-Once the blocker is resolved, the workflow restores the keystore into the temporary runner directory,
-builds both signed release flavors, and verifies APK signing, certificate
+Once the blocker is resolved, the unsigned runner builds both release flavors.
+After approval, a separate runner restores the keystore into its temporary
+directory, signs the validated APKs, and verifies APK signing, certificate
 SHA-256, package `com.aleshalabs.wave`, version code `14`, label
 `ALESHA WAVE`, and version names `0.1.0` (HTTP/3) and `0.1.0-HTTP2ONLY`.
 It then uploads a 14-day workflow artifact named

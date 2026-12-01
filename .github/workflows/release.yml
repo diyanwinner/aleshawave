@@ -4,13 +4,11 @@ on:
   workflow_dispatch:
     inputs:
       confirm_qc:
-        description: "Build owner-signed APKs for Android 15 manual QC"
+        description: Build unsigned APKs, then request protected signing approval
         required: true
         type: boolean
         default: false
 
-# This workflow never creates a GitHub Release. It produces private workflow
-# artifacts for manual QC only.
 permissions:
   contents: read
 
@@ -23,9 +21,83 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  signed-apk-qc:
-    # Secrets are available only for an explicit run from the protected default
-    # branch of this repository.
+  unsigned-build:
+    if: >-
+      github.repository == 'diyanwinner/aleshawave' &&
+      github.ref == 'refs/heads/master' &&
+      inputs.confirm_qc
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
+        with:
+          cache-disabled: true
+
+      - name: Require independently reviewed dependency metadata
+        run: |
+          set -euo pipefail
+          test -s gradle/verification-metadata.xml || {
+            echo 'Reviewed dependency checksums, including JitPack, are required' >&2
+            exit 1
+          }
+
+      - name: Inventory and verify dependencies; build unsigned APKs
+        run: |
+          set -euo pipefail
+          make build/newpipeextractor
+          export GRADLE_USER_HOME="$RUNNER_TEMP/wave-gradle"
+          mkdir unsigned-artifacts
+          NEWPIPE_EXTRACTOR_DIR=build/newpipeextractor ./gradlew --no-daemon --no-build-cache --no-configuration-cache --dependency-verification strict :app:dependencies > unsigned-artifacts/dependency-inventory.txt
+          NEWPIPE_EXTRACTOR_DIR=build/newpipeextractor ./gradlew --no-daemon --no-build-cache --no-configuration-cache --dependency-verification strict assembleHttp3UnsignedQc assembleHttp2OnlyUnsignedQc
+
+      - name: Verify unsigned APKs and prepare transfer
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          http3_apk=app/build/outputs/apk/http3/unsignedQc/app-http3-unsignedQc.apk
+          http2_apk=app/build/outputs/apk/http2Only/unsignedQc/app-http2Only-unsignedQc.apk
+          test -s "$http3_apk"
+          test -s "$http2_apk"
+          sdk_dir="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          test -x "$sdk_dir/aapt"
+          test -x "$sdk_dir/apksigner"
+          for entry in "$http3_apk:0.1.0" "$http2_apk:0.1.0-HTTP2ONLY"; do
+            apk="${entry%%:*}"
+            expected_version="${entry#*:}"
+            badging="$("$sdk_dir/aapt" dump badging "$apk")"
+            printf '%s\n' "$badging" | grep -F "package: name='com.aleshalabs.wave' versionCode='14' versionName='$expected_version'" >/dev/null
+            printf '%s\n' "$badging" | grep -F "application-label:'ALESHA WAVE'" >/dev/null
+            if "$sdk_dir/apksigner" verify "$apk" >/dev/null 2>&1; then
+              echo 'Unsigned build unexpectedly has a valid signature' >&2
+              exit 1
+            fi
+          done
+          unzip -Z1 "$http3_apk" | grep '/libkathttp3.so$' >/dev/null
+          if unzip -Z1 "$http2_apk" | grep '/libkathttp3.so$' >/dev/null; then exit 1; fi
+          if unzip -p "$http2_apk" 'classes*.dex' | strings | grep -E 'dev/kathttp3|Ldev/kathttp3|KatHttp3Client' >/dev/null; then exit 1; fi
+          cp "$http3_apk" unsigned-artifacts/ALESHA-WAVE-0.1.0-unsigned.apk
+          cp "$http2_apk" unsigned-artifacts/ALESHA-WAVE-0.1.0-http2only-unsigned.apk
+          printf '%s\n' "$SOURCE_SHA" > unsigned-artifacts/SOURCE_COMMIT.txt
+          cd unsigned-artifacts
+          sha256sum *.apk > SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ALESHA-WAVE-0.1.0-unsigned
+          path: unsigned-artifacts/
+          if-no-files-found: error
+          retention-days: 14
+
+  isolated-signing:
+    needs: unsigned-build
     if: >-
       github.repository == 'diyanwinner/aleshawave' &&
       github.ref == 'refs/heads/master' &&
@@ -33,109 +105,86 @@ jobs:
     environment:
       name: alesha-wave-signing
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-
-      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
-          distribution: temurin
-          java-version: "17"
+          name: ALESHA-WAVE-0.1.0-unsigned
+          path: unsigned-artifacts
 
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
-        with:
-          cache-disabled: true
-
-      - name: Require reviewed dependency verification
+      - name: Validate transferred APKs and commit
+        env:
+          SOURCE_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          test -s gradle/verification-metadata.xml || {
-            echo "Trusted Gradle dependency verification metadata is required before signing" >&2
-            exit 1
-          }
+          cd unsigned-artifacts
+          test "$(cat SOURCE_COMMIT.txt)" = "$SOURCE_SHA"
+          sha256sum -c SHA256SUMS.txt
+          test -s ALESHA-WAVE-0.1.0-unsigned.apk
+          test -s ALESHA-WAVE-0.1.0-http2only-unsigned.apk
 
-      - name: Restore release keystore
+      - name: Restore owner signing material
         env:
           KEYSTORE_BASE64: ${{ secrets.ALESHA_WAVE_KEYSTORE_BASE64 }}
         run: |
           set -euo pipefail
-          test -n "$KEYSTORE_BASE64" || exit 1
+          test -n "$KEYSTORE_BASE64"
           keystore_path="$(mktemp "$RUNNER_TEMP/alesha-wave-release.XXXXXX.jks")"
           chmod 600 "$keystore_path"
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$keystore_path"
           echo "ALESHA_WAVE_KEYSTORE_PATH=$keystore_path" >> "$GITHUB_ENV"
 
-      - name: Build signed APKs
+      - name: Align and sign validated APKs
         env:
           ALESHA_WAVE_KEYSTORE_PASSWORD: ${{ secrets.ALESHA_WAVE_KEYSTORE_PASSWORD }}
           ALESHA_WAVE_KEY_ALIAS: ${{ secrets.ALESHA_WAVE_KEY_ALIAS }}
           ALESHA_WAVE_KEY_PASSWORD: ${{ secrets.ALESHA_WAVE_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          test -n "$ALESHA_WAVE_KEYSTORE_PASSWORD" || exit 1
-          test -n "$ALESHA_WAVE_KEY_ALIAS" || exit 1
-          test -n "$ALESHA_WAVE_KEY_PASSWORD" || exit 1
-          make build/newpipeextractor
-          export GRADLE_USER_HOME="$RUNNER_TEMP/alesha-wave-gradle"
-          NEWPIPE_EXTRACTOR_DIR=build/newpipeextractor ./gradlew --no-daemon --no-build-cache --no-configuration-cache --dependency-verification strict assembleHttp3Release assembleHttp2OnlyRelease
+          test -n "$ALESHA_WAVE_KEYSTORE_PASSWORD"
+          test -n "$ALESHA_WAVE_KEY_ALIAS"
+          test -n "$ALESHA_WAVE_KEY_PASSWORD"
+          sdk_dir="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          test -x "$sdk_dir/zipalign"
+          test -x "$sdk_dir/apksigner"
+          mkdir signed-artifacts
+          for variant in ALESHA-WAVE-0.1.0 ALESHA-WAVE-0.1.0-http2only; do
+            "$sdk_dir/zipalign" -P 16 -f 4 "unsigned-artifacts/$variant-unsigned.apk" "$RUNNER_TEMP/$variant-aligned.apk"
+            "$sdk_dir/apksigner" sign --ks "$ALESHA_WAVE_KEYSTORE_PATH" --ks-key-alias "$ALESHA_WAVE_KEY_ALIAS" --ks-pass env:ALESHA_WAVE_KEYSTORE_PASSWORD --key-pass env:ALESHA_WAVE_KEY_PASSWORD --out "signed-artifacts/$variant.apk" "$RUNNER_TEMP/$variant-aligned.apk"
+          done
 
-      - name: Verify signed APKs
+      - name: Verify signed QC artifacts
         env:
           EXPECTED_CERT_SHA256: ${{ vars.ALESHA_WAVE_CERT_SHA256 }}
         run: |
           set -euo pipefail
-          http3_apk="app/build/outputs/apk/http3/release/app-http3-release.apk"
-          http2_apk="app/build/outputs/apk/http2Only/release/app-http2Only-release.apk"
-          test -f "$http3_apk"
-          test -f "$http2_apk"
-          test -n "$EXPECTED_CERT_SHA256" || exit 1
-
-          apksigner="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
-          aapt="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
-          test -n "$apksigner"
-          test -n "$aapt"
+          test -n "$EXPECTED_CERT_SHA256"
+          sdk_dir="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
           expected_cert="${EXPECTED_CERT_SHA256//:/}"
-
-          for entry in "$http3_apk:0.1.0" "$http2_apk:0.1.0-HTTP2ONLY"; do
+          for entry in signed-artifacts/ALESHA-WAVE-0.1.0.apk:0.1.0 signed-artifacts/ALESHA-WAVE-0.1.0-http2only.apk:0.1.0-HTTP2ONLY; do
             apk="${entry%%:*}"
             expected_version="${entry#*:}"
-            badging="$("$aapt" dump badging "$apk")"
+            "$sdk_dir/apksigner" verify --verbose "$apk" >/dev/null
+            "$sdk_dir/zipalign" -c -P 16 4 "$apk" >/dev/null
+            badging="$("$sdk_dir/aapt" dump badging "$apk")"
             printf '%s\n' "$badging" | grep -F "package: name='com.aleshalabs.wave' versionCode='14' versionName='$expected_version'" >/dev/null
             printf '%s\n' "$badging" | grep -F "application-label:'ALESHA WAVE'" >/dev/null
-            "$apksigner" verify --verbose "$apk" >/dev/null
-            cert_sha256="$("$apksigner" verify --print-certs "$apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -n 1)"
+            cert_sha256="$("$sdk_dir/apksigner" verify --print-certs "$apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -n 1)"
             test -n "$cert_sha256"
             test "${cert_sha256,,}" = "${expected_cert,,}"
           done
-
-          unzip -Z1 "$http3_apk" | grep '/libkathttp3.so$' >/dev/null
-          if unzip -Z1 "$http2_apk" | grep '/libkathttp3.so$' >/dev/null; then
-            echo "HTTP/2-only APK unexpectedly contains libkathttp3.so" >&2
-            exit 1
-          fi
-          if unzip -p "$http2_apk" 'classes*.dex' | strings | grep -E 'dev/kathttp3|Ldev/kathttp3|KatHttp3Client' >/dev/null; then
-            echo "HTTP/2-only APK unexpectedly contains KatHttp3 bytecode" >&2
-            exit 1
-          fi
-
-          mkdir qc-artifacts
-          cp "$http3_apk" qc-artifacts/ALESHA-WAVE-0.1.0.apk
-          cp "$http2_apk" qc-artifacts/ALESHA-WAVE-0.1.0-http2only.apk
-          cd qc-artifacts
+          cd signed-artifacts
           sha256sum *.apk > SHA256SUMS.txt
 
-      - name: Upload Android 15 QC APKs
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: ALESHA-WAVE-0.1.0-signed-qc
-          path: qc-artifacts/
+          path: signed-artifacts/
           if-no-files-found: error
           retention-days: 14
 
-      - name: Remove temporary keystore
+      - name: Remove temporary signing material
         if: always()
         run: |
           set -euo pipefail
-          if [ -n "${ALESHA_WAVE_KEYSTORE_PATH:-}" ]; then
-            rm -f "$ALESHA_WAVE_KEYSTORE_PATH"
-          fi
+          if [ -n "${ALESHA_WAVE_KEYSTORE_PATH:-}" ]; then rm -f "$ALESHA_WAVE_KEYSTORE_PATH"; fi

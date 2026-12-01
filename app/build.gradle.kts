@@ -83,6 +83,12 @@ android {
             signingConfig = signingConfigs.getByName("release")
         }
 
+        create("unsignedQc") {
+            initWith(getByName("release"))
+            matchingFallbacks += "release"
+            signingConfig = null
+        }
+
         create("nightly") {
             initWith(getByName("release"))
             matchingFallbacks += "release"
