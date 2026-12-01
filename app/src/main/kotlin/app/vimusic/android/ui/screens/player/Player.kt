@@ -57,6 +57,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.coerceAtMost
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
@@ -196,7 +197,7 @@ fun Player(
         backHandlerEnabled = !menuState.isDisplayed,
         collapsedContent = { innerModifier ->
             Row(
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.Top,
                 modifier = Modifier
                     .let { modifier ->
@@ -210,7 +211,8 @@ fun Player(
                         ) else modifier
                     }
                     .fillMaxSize()
-                    .clip(shape)
+                    .padding(horizontal = 8.dp)
+                    .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
                     .background(
                         Brush.horizontalGradient(
                             listOf(
@@ -455,8 +457,29 @@ fun Player(
             )
         } else Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = containerModifier.padding(top = 54.dp)
+            modifier = containerModifier.padding(top = 8.dp)
         ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).height(42.dp)
+            ) {
+                IconButton(
+                    icon = R.drawable.chevron_down,
+                    color = colorPalette.textSecondary,
+                    onClick = { layoutState.collapseSoft() },
+                    modifier = Modifier.padding(8.dp).size(24.dp)
+                )
+                Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    BasicText(
+                        text = "ALESHA WAVE",
+                        style = typography.xs.semiBold.copy(
+                            color = colorPalette.accent,
+                            letterSpacing = 2.sp
+                        )
+                    )
+                }
+                Spacer(Modifier.width(40.dp))
+            }
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier.weight(1.25f)

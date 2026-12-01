@@ -1,10 +1,8 @@
 package app.vimusic.android.ui.screens.player
 
-import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateDp
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.updateTransition
 import androidx.compose.animation.fadeIn
@@ -13,18 +11,14 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -44,7 +38,6 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.fastForEachIndexed
@@ -58,7 +51,6 @@ import app.vimusic.android.preferences.PlayerPreferences
 import app.vimusic.android.service.PlayerService
 import app.vimusic.android.ui.components.FadingRow
 import app.vimusic.android.ui.components.SeekBar
-import app.vimusic.android.ui.components.themed.BigIconButton
 import app.vimusic.android.ui.components.themed.IconButton
 import app.vimusic.android.ui.screens.artistRoute
 import app.vimusic.android.utils.bold
@@ -73,7 +65,6 @@ import app.vimusic.core.ui.utils.roundedShape
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private val DefaultOffset = 24.dp
 
 @Composable
 fun Controls(
@@ -116,7 +107,6 @@ fun Controls(
             position = position,
             likedAt = likedAt,
             setLikedAt = setLikedAt,
-            playButtonRadius = playButtonRadius,
             modifier = modifier
         )
     }
@@ -234,107 +224,79 @@ private fun ModernControls(
     position: Long,
     likedAt: Long?,
     setLikedAt: (Long?) -> Unit,
-    playButtonRadius: Dp,
     modifier: Modifier = Modifier,
     controlHeight: Dp = 68.dp
 ) {
-    val previousButtonContent: @Composable RowScope.() -> Unit = {
-        SkipButton(
-            iconId = R.drawable.play_skip_back,
-            onClick = binder.player::forceSeekToPrevious,
-            modifier = Modifier.weight(1f),
-            offsetOnPress = -DefaultOffset
-        )
-    }
-
-    val likeButtonContent: @Composable RowScope.() -> Unit = {
-        BigIconButton(
-            iconId = if (likedAt == null) R.drawable.heart_outline else R.drawable.heart,
-            onClick = {
-                setLikedAt(if (likedAt == null) System.currentTimeMillis() else null)
-            },
-            modifier = Modifier.weight(1f)
-        )
-    }
+    val (colorPalette) = LocalAppearance.current
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 32.dp)
+            .padding(horizontal = 24.dp)
     ) {
-        Spacer(modifier = Modifier.weight(1f))
+        Spacer(modifier = Modifier.weight(0.8f))
         MediaInfo(media)
         Spacer(modifier = Modifier.weight(1f))
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(if (PlayerPreferences.showLike) 4.dp else 8.dp)
-        ) {
-            if (PlayerPreferences.showLike) previousButtonContent()
-            PlayButton(
-                radius = playButtonRadius,
-                shouldBePlaying = shouldBePlaying,
-                modifier = Modifier
-                    .height(controlHeight)
-                    .weight(if (PlayerPreferences.showLike) 3f else 4f)
-            )
-            SkipButton(
-                iconId = R.drawable.play_skip_forward,
-                onClick = binder.player::forceSeekToNext,
-                modifier = Modifier.weight(1f)
-            )
-        }
-        Spacer(modifier = Modifier.weight(1f))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            if (PlayerPreferences.showLike) likeButtonContent() else previousButtonContent()
+        SeekBar(
+            position = position,
+            media = media,
+            onSeekTo = binder.player::seekTo,
+            poiTimestamp = binder.poiTimestamp,
+            isActive = binder.player.isPlaying,
+            alwaysShowDuration = true,
+            modifier = Modifier.fillMaxWidth()
+        )
 
-            Column(modifier = Modifier.weight(4f)) {
-                SeekBar(
-                    position = position,
-                    media = media,
-                    onSeekTo = binder.player::seekTo,
-                    poiTimestamp = binder.poiTimestamp,
-                    isActive = binder.player.isPlaying
+        Spacer(modifier = Modifier.weight(1f))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                IconButton(
+                    icon = if (likedAt == null) R.drawable.heart_outline else R.drawable.heart,
+                    color = if (likedAt == null) colorPalette.textSecondary else colorPalette.accent,
+                    onClick = { setLikedAt(if (likedAt == null) System.currentTimeMillis() else null) },
+                    modifier = Modifier.padding(8.dp).size(22.dp)
+                )
+            }
+            Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                IconButton(
+                    icon = R.drawable.play_skip_back,
+                    color = colorPalette.text,
+                    onClick = binder.player::forceSeekToPrevious,
+                    modifier = Modifier.padding(8.dp).size(26.dp)
+                )
+            }
+            PlayButton(
+                radius = controlHeight / 2,
+                shouldBePlaying = shouldBePlaying,
+                modifier = Modifier.size(controlHeight)
+            )
+            Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                IconButton(
+                    icon = R.drawable.play_skip_forward,
+                    color = colorPalette.text,
+                    onClick = binder.player::forceSeekToNext,
+                    modifier = Modifier.padding(8.dp).size(26.dp)
+                )
+            }
+            Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                IconButton(
+                    icon = R.drawable.infinite,
+                    color = if (PlayerPreferences.trackLoopEnabled) colorPalette.accent else colorPalette.textSecondary,
+                    onClick = { PlayerPreferences.trackLoopEnabled = !PlayerPreferences.trackLoopEnabled },
+                    modifier = Modifier.padding(8.dp).size(22.dp)
                 )
             }
         }
 
         Spacer(modifier = Modifier.weight(1f))
     }
-}
-
-@Composable
-private fun SkipButton(
-    @DrawableRes iconId: Int,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    offsetOnPress: Dp = DefaultOffset
-) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val pressed by interactionSource.collectIsPressedAsState()
-    val offset by animateDpAsState(
-        targetValue = if (pressed) offsetOnPress else 0.dp,
-        label = ""
-    )
-
-    BigIconButton(
-        iconId = iconId,
-        modifier = modifier
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null,
-                onClick = onClick
-            )
-            .offset {
-                IntOffset(x = offset.roundToPx(), y = 0)
-            }
-    )
 }
 
 @Composable
