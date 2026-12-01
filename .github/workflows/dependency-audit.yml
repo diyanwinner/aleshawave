@@ -1,14 +1,16 @@
 name: Dependency audit candidate
 
 on:
-  workflow_dispatch:
+  push:
+    branches:
+      - wave-ci-01
 
 permissions:
   contents: read
 
 jobs:
   audit:
-    if: github.repository == 'diyanwinner/aleshawave' && github.ref == 'refs/heads/master'
+    if: github.repository == 'diyanwinner/aleshawave' && github.ref == 'refs/heads/wave-ci-01'
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
