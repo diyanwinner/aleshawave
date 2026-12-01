@@ -57,10 +57,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          http3=app/build/outputs/apk/http3/unsignedQc/app-http3-unsignedQc.apk
-          http2=app/build/outputs/apk/http2Only/unsignedQc/app-http2Only-unsignedQc.apk
+          mapfile -t http3_apks < <(find app/build/outputs/apk/http3/unsignedQc -maxdepth 1 -type f -name '*.apk' | sort)
+          mapfile -t http2_apks < <(find app/build/outputs/apk/http2Only/unsignedQc -maxdepth 1 -type f -name '*.apk' | sort)
+          test "${#http3_apks[@]}" -eq 1 || { echo 'Expected exactly one HTTP/3 APK' >&2; exit 1; }
+          test "${#http2_apks[@]}" -eq 1 || { echo 'Expected exactly one HTTP/2 APK' >&2; exit 1; }
+          http3="${http3_apks[0]}"
+          http2="${http2_apks[0]}"
           test -s "$http3"
           test -s "$http2"
+          printf 'Inspecting HTTP/3: %s\nInspecting HTTP/2-only: %s\n' "$http3" "$http2"
           sdk_dir="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
           test -x "$sdk_dir/aapt"
           test -x "$sdk_dir/apksigner"
