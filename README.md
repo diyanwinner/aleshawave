@@ -1,3 +1,6 @@
+> **ALESHA WAVE development fork** by ALESHA Labs — Sound Without Noise.
+> Active project documentation: [Working agreement](AGENTS.md) · [Project context](docs/PROJECT_CONTEXT.md) · [Latest checkpoint](docs/PROJECT_STATE.md). The upstream README and acknowledgments below are preserved for reference; use the checkpoint for current build and installation status.
+
 <div align="center">
     <img src="./app/src/main/ic_launcher-playstore.png" width="128" height="128" style="display: block; margin: 0 auto"/>
     <h1>ViMusic</h1>

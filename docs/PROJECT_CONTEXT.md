@@ -1,0 +1,32 @@
+# ALESHA WAVE — Project context
+
+Updated 2026-12-02 WIB. Read PROJECT_STATE.md for the active checkpoint.
+
+## Product
+- ALESHA Labs personal Android music application; tagline **Sound Without Noise.**
+- Fork of ViMusic (haturatu/ViMusic), retaining upstream acknowledgments and GPL-3.0 licensing. Kotlin, Jetpack Compose, Gradle, Room local data, Media3/ExoPlayer and existing music providers.
+- Royal Purple / Obsidian identity, clean and comfortable mobile UI, low overhead. No new VPS, cloud database, or recurring service cost planned; GitHub Actions subject to its usage limits.
+- Preserve playback, screen-off playback, existing user data and features. No unnecessary redesign of accepted player controls.
+- Target manual testing: Samsung Galaxy A05, Android 15. Owner can test from phone; laptop not required for CI or GitHub edits.
+
+## Identity
+- Kotlin namespace: `app.vimusic.android`.
+- Development ID: `com.aleshalabs.wave.debug`; production ID: `com.aleshalabs.wave`.
+- Stable development signing uses a separate owner-held debug key and a branch-restricted GitHub environment. Permanent release signing stays owner-controlled; do not expose key material or use it for debug.
+- Canonical development build: HTTP/3 debug; alternate HTTP/2 flavor retained. Existing release QC is distinct from debug CI.
+- Android requires matching package/signing identity for in-place updates; bump versionCode for distributed updates. Migration from an older debug signing identity may require uninstall after a verified backup. The in-app Room database backup includes playlists/favorites/history but not all settings/cache/media/permissions (see WAVE-SIGN-01).
+
+## Design and roadmap
+- UI-01/02: redesigned full player and mini-player; UI-02 owner accepted.
+- UI-03: portrait home bottom navigation, branded homepage, default dark Royal Purple palette. Device verification pending; other screens not globally redesigned.
+- UPDATE-01: stable debug signing; CI verification passed, in-place device update test pending.
+- UI-04: evaluate mini-player position, spacing, navigation consistency on phone; fix only confirmed issues.
+- BUG-01: one reported crash when changing songs through search; capture reproducible steps/log before modifying playback.
+- OTA-01: owner-controlled release/update source, increasing versionCode, canonical APK, checksum/certificate and package validation, Android installer consent. Do not enable unrelated upstream updates or publish without approval.
+- Before permanent release: review release workflow against current Build Tools output, run owner-authorized signed QC and verify data migration and same-key updates.
+- ALESHA CINEMA is a separate future project, outside WAVE scope.
+
+## Historical references
+- WAVE-BRAND-01.md: initial branding and baseline.
+- WAVE-SIGN-01.md: permanent release identity, data backup/restore, updater inventory.
+- WAVE-CI-01.md: signed release QC design. Historical details (e.g. initial package IDs, exact signer output, baseline workspace) may no longer reflect active debug CI.
