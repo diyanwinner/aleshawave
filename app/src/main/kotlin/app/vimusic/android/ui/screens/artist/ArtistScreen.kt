@@ -2,6 +2,27 @@ package app.vimusic.android.ui.screens.artist
 
 import android.content.Intent
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.fillMaxSize
@@ -9,11 +30,19 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import app.vimusic.android.LocalPlayerAwareWindowInsets
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -47,11 +76,13 @@ import app.vimusic.android.ui.state.contentOrNull
 import app.vimusic.android.ui.viewmodels.ArtistViewModel
 import app.vimusic.android.utils.asMediaItem
 import app.vimusic.android.utils.forcePlay
+import app.vimusic.android.utils.semiBold
 import app.vimusic.compose.persist.PersistMapCleanup
 import app.vimusic.compose.persist.persist
 import app.vimusic.compose.routing.RouteHandler
 import app.vimusic.core.ui.Dimensions
 import app.vimusic.core.ui.LocalAppearance
+import app.vimusic.core.ui.utils.isLandscape
 import app.vimusic.providers.youtubemusic.innertube.YoutubeMusicInnertube
 import com.valentinilk.shimmer.shimmer
 
@@ -99,6 +130,7 @@ fun ArtistScreen(browseId: String) {
             val thumbnailContent = adaptiveThumbnailContent(
                 isLoading = uiState is LoadState.Loading && displayedPage == null,
                 url = displayedPage?.thumbnail?.url ?: artist?.thumbnailUrl,
+                modifier = if (isLandscape) Modifier else Modifier.widthIn(max = 232.dp),
                 shape = CircleShape
             )
 
@@ -140,20 +172,10 @@ fun ArtistScreen(browseId: String) {
                     }
                 }
 
-            Scaffold(
-                key = "artist",
-                topIconButtonId = R.drawable.chevron_back,
-                onTopIconButtonClick = pop,
+            WaveArtistScaffold(
+                onBack = pop,
                 tabIndex = UIStatePreferences.artistScreenTabIndex,
-                onTabChange = { UIStatePreferences.artistScreenTabIndex = it },
-                tabColumnContent = {
-                    tab(0, R.string.overview, R.drawable.sparkles)
-                    tab(1, R.string.songs, R.drawable.musical_notes)
-                    tab(2, R.string.albums, R.drawable.disc)
-                    tab(3, R.string.singles, R.drawable.disc)
-                    tab(4, R.string.videos, R.drawable.film)
-                    tab(5, R.string.library, R.drawable.library)
-                }
+                onTabChange = { UIStatePreferences.artistScreenTabIndex = it }
             ) { currentTabIndex ->
                 saveableStateHolder.SaveableStateProvider(key = currentTabIndex) {
                     if (uiState is LoadState.Error && displayedPage == null && currentTabIndex != 4) {
@@ -294,6 +316,127 @@ fun ArtistScreen(browseId: String) {
                         )
                     }
                 }
+            }
+        }
+    }
+}
+
+
+/** Portrait artist navigation follows WAVE's horizontal controls, without
+ * changing the shared scaffold or the artist's saved tab/content state. */
+@Composable
+private fun WaveArtistScaffold(
+    onBack: () -> Unit,
+    tabIndex: Int,
+    onTabChange: (Int) -> Unit,
+    content: @Composable (Int) -> Unit
+) {
+    val tabs = listOf(
+        R.string.overview to R.drawable.sparkles,
+        R.string.songs to R.drawable.musical_notes,
+        R.string.albums to R.drawable.disc,
+        R.string.singles to R.drawable.disc,
+        R.string.videos to R.drawable.film,
+        R.string.library to R.drawable.library
+    )
+    if (isLandscape) {
+        Scaffold(
+            key = "artist",
+            topIconButtonId = R.drawable.chevron_back,
+            onTopIconButtonClick = onBack,
+            tabIndex = tabIndex,
+            onTabChange = onTabChange,
+            tabColumnContent = {
+                tabs.forEachIndexed { index, (title, icon) -> tab(index, title, icon) }
+            }
+        ) { content(it) }
+        return
+    }
+
+    val (palette, typography) = LocalAppearance.current
+    val insets = LocalPlayerAwareWindowInsets.current
+    val selectedIndex = tabIndex.coerceIn(tabs.indices)
+    val tabState = rememberLazyListState(initialFirstVisibleItemIndex = selectedIndex)
+
+    // "View all" switches tabs programmatically; keep the selected chip visible.
+    LaunchedEffect(selectedIndex) {
+        if (tabState.layoutInfo.visibleItemsInfo.none {
+                it.index == selectedIndex &&
+                    it.offset >= tabState.layoutInfo.viewportStartOffset &&
+                    it.offset + it.size <= tabState.layoutInfo.viewportEndOffset
+            }) {
+            tabState.animateScrollToItem(selectedIndex)
+        }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(palette.background0)
+            .padding(insets.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal).asPaddingValues())
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .clickable(onClick = onBack, role = Role.Button),
+                contentAlignment = Alignment.Center
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.chevron_back),
+                    contentDescription = null,
+                    colorFilter = ColorFilter.tint(palette.textSecondary),
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+
+            LazyRow(
+                state = tabState,
+                modifier = Modifier.weight(1f).selectableGroup(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                itemsIndexed(tabs) { index, (title, icon) ->
+                    val selected = index == selectedIndex
+                    val tint = if (selected) palette.accent else palette.textSecondary
+                    Row(
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(if (selected) palette.accent.copy(alpha = 0.14f) else palette.background1)
+                            .selectable(selected = selected, role = Role.Tab, onClick = { onTabChange(index) })
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Image(
+                            painter = painterResource(icon),
+                            contentDescription = null,
+                            colorFilter = ColorFilter.tint(tint),
+                            modifier = Modifier.size(18.dp)
+                        )
+                        BasicText(
+                            text = stringResource(title),
+                            style = typography.xs.semiBold.copy(color = tint),
+                            maxLines = 1
+                        )
+                    }
+                }
+            }
+        }
+
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            CompositionLocalProvider(
+                LocalPlayerAwareWindowInsets provides insets.only(WindowInsetsSides.Bottom)
+            ) {
+                content(selectedIndex)
             }
         }
     }

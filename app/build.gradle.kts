@@ -158,10 +158,10 @@ tasks.configureEach {
 }
 
 androidComponents {
-    // Increment only the development APK for the first persistent-key update.
+    // Increment only the development APK for each distributed debug update.
     // The permanent release version and its signed-QC workflow stay unchanged.
     onVariants(selector().withBuildType("debug")) { variant ->
-        variant.outputs.forEach { output -> output.versionCode.set(15) }
+        variant.outputs.forEach { output -> output.versionCode.set(16) }
     }
 
     onVariants(selector().withFlavor("httpTransport" to "http2Only")) { variant ->

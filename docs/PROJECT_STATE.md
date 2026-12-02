@@ -2,6 +2,13 @@
 
 Updated: 2026-12-02 WIB. Status: development; no production release authorized.
 
+## UI-05 — artist profile refinement (CI pending)
+- Owner reported the artist profile opened from Home still uses the rotated legacy rail (2026-12-02 WIB). Scope: portrait artist screen only.
+- Replace the portrait rail with scrollable horizontal chips for Overview, Songs, Albums, Singles, Videos and Library; keep selected chip visible after View all. Keep landscape scaffold, all artist actions, tab state, data providers and playback logic.
+- Limit the portrait artist thumbnail container to 232 dp; leave shared thumbnail behavior unchanged elsewhere.
+- Debug versionCode 16; same package and persistent signing; release versionCode 14 unchanged. Build and device QC pending. No production release.
+- Restart 72-hour normal-use stability observation after owner installs and accepts UI-05; no continuous playback required.
+
 ## Latest verified UI-04 build
 - Tested code commit: `32198011643786457b6e2c2f1afe32350cba2d7f` on `wave-ui-01`.
 - [CI run 46764111055](https://github.com/diyanwinner/aleshawave/actions/runs/46764111055): success, 2026-12-02 05:57:42 WIB (6m 02s total).
@@ -26,6 +33,7 @@ Updated: 2026-12-02 WIB. Status: development; no production release authorized.
 | UI-03 | 1ea17cf | CI passed; owner phone QC confirms new UI, with two requested refinements |
 | UPDATE-01 | b1382fc, 1f5663a, 67bcf70 | CI passed; owner confirmed successful in-place upgrade from versionCode 14 to 15; signing/update milestone complete, explicit data retention check pending |
 | UI-04 | 3219801 | Search horizontal tabs and compact Explore genre grid; CI passed, owner visual acceptance complete |
+| UI-05 | Code change after aa45610 | Portrait artist profile horizontal tabs and compact artwork; CI/device QC pending |
 
 ## Decisions
 - Direct GitHub edits plus GitHub Actions are preferred for focused changes; no Codex used for these UI/signing changes.
@@ -37,15 +45,15 @@ Updated: 2026-12-02 WIB. Status: development; no production release authorized.
 - Debug versionCode 15 for first same-key upgrade test; release versionCode remains 14. Signing identity and workflow unchanged.
 - ALESHA DEVELOPMENT PROTOCOL V1: checkpoint every task, see AGENTS.md.
 
-## Next action — stability and data-retention QC
-1. CI passed; owner confirmed UI-04 installed as an in-place update without uninstalling. Do not repeat signing setup or migration.
+## Next action — UI-05 QC and stability
+1. Verify UI-05 CI package, same certificate, versionCode 16 and artifact. Owner installs as update without uninstalling; inspect artist tabs, all six destinations, View all, back, artwork, bookmark/share and shuffle/radio. Record exact code SHA, CI and owner feedback. UI-04 same-key upgrade already verified; do not repeat signing setup.
 2. Compare playlists/favorites/history and confirm retention.
 3. UI-04 visual result accepted by owner. Keep accepted design; no further redesign unless requested. Functional Search/Explore navigation, query state and genre accessibility can be checked during normal use.
 4. Check playback and mini/full player remain unchanged; report any reproducible crash. UI-04 visual acceptance and UPDATE-01 signing/in-place install are complete; functional regression checks remain open.
 5. Consider BUG-01 only with reproduction evidence; OTA-01 remains future work.
 
 ## Open limitations
-- First same-key in-place update and UI-04 visual acceptance confirmed by owner. Explicit data retention and playback/functional regression checks pending.
+- First same-key in-place update and UI-04 visual acceptance confirmed by owner. UI-05 CI/device QC, explicit data retention and playback/functional regression checks pending.
 - BUG-01 intermittent crash from older build: no reproducible log, root cause unknown.
 - Settings and search-result navigation still use legacy layouts; outside requested scope.
 - Permanent release QC and OTA not completed.

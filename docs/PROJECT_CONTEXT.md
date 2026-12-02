@@ -21,6 +21,7 @@ Updated 2026-12-02 WIB. Read PROJECT_STATE.md for the active checkpoint.
 - UI-03: portrait home bottom navigation, branded homepage, default dark Royal Purple palette. Owner confirmed on phone; targeted refinements requested; other screens not globally redesigned.
 - UPDATE-01: stable debug signing; CI verification passed and owner confirmed direct update without uninstall from debug versionCode 14 to 15. Signing/update milestone complete; explicit data retention check pending.
 - UI-04: horizontal Daring/Pustaka search tabs and two complete mood/genre cards across portrait; preserve Home, full/mini player, Settings, and playback. Debug versionCode 15; CI verified and owner confirmed successful direct update. Owner accepted UI layout; explicit data retention and functional regression QC pending.
+- UI-05: portrait artist profile horizontal navigation and compact artwork; all six tabs/actions retained, landscape unchanged. Debug versionCode 16; CI/device QC pending. Restart stability observation after UI-05 acceptance.
 - BUG-01: one reported crash when changing songs through search; capture reproducible steps/log before modifying playback.
 - OTA-01: owner-controlled release/update source, increasing versionCode, canonical APK, checksum/certificate and package validation, Android installer consent. Do not enable unrelated upstream updates or publish without approval.
 - Before permanent release: review release workflow against current Build Tools output, run owner-authorized signed QC and verify data migration and same-key updates.
