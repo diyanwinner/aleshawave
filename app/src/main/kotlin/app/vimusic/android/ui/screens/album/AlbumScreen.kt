@@ -3,6 +3,7 @@ package app.vimusic.android.ui.screens.album
 import android.content.Intent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -14,6 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import app.vimusic.android.LocalAppContainer
 import app.vimusic.android.R
 import app.vimusic.android.models.Album
@@ -22,7 +24,7 @@ import app.vimusic.android.ui.components.themed.Header
 import app.vimusic.android.ui.components.themed.HeaderIconButton
 import app.vimusic.android.ui.components.themed.HeaderPlaceholder
 import app.vimusic.android.ui.components.themed.PlaylistInfo
-import app.vimusic.android.ui.components.themed.Scaffold
+import app.vimusic.android.ui.components.themed.WaveDetailScaffold
 import app.vimusic.android.ui.components.themed.adaptiveThumbnailContent
 import app.vimusic.android.ui.items.AlbumItem
 import app.vimusic.android.ui.items.AlbumItemPlaceholder
@@ -39,6 +41,7 @@ import app.vimusic.compose.routing.RouteHandler
 import app.vimusic.core.ui.Dimensions
 import app.vimusic.core.ui.LocalAppearance
 import app.vimusic.core.ui.utils.stateFlowSaver
+import app.vimusic.core.ui.utils.isLandscape
 import app.vimusic.providers.youtubemusic.innertube.YoutubeMusicInnertube
 import com.valentinilk.shimmer.shimmer
 import kotlinx.collections.immutable.toImmutableList
@@ -150,19 +153,20 @@ fun AlbumScreen(browseId: String) {
 
             val thumbnailContent = adaptiveThumbnailContent(
                 isLoading = album?.timestamp == null,
-                url = album?.thumbnailUrl
+                url = album?.thumbnailUrl,
+                modifier = if (isLandscape) Modifier else Modifier.widthIn(max = 280.dp)
             )
 
-            Scaffold(
+            WaveDetailScaffold(
                 key = "album",
-                topIconButtonId = R.drawable.chevron_back,
-                onTopIconButtonClick = pop,
+                tabs = listOf(
+                    R.string.songs to R.drawable.musical_notes,
+                    R.string.other_versions to R.drawable.disc
+                ),
+                onBack = pop,
                 tabIndex = tabIndex,
                 onTabChange = { newTab -> tabIndexState.update { newTab } },
-                tabColumnContent = {
-                    tab(0, R.string.songs, R.drawable.musical_notes, canHide = false)
-                    tab(1, R.string.other_versions, R.drawable.disc)
-                }
+                firstTabRequired = true
             ) { currentTabIndex ->
                 saveableStateHolder.SaveableStateProvider(key = currentTabIndex) {
                     when (currentTabIndex) {

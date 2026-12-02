@@ -18,7 +18,7 @@ import app.vimusic.android.preferences.UIStatePreferences
 import app.vimusic.android.ui.components.LocalMenuState
 import app.vimusic.android.ui.components.themed.Header
 import app.vimusic.android.ui.components.themed.NonQueuedMediaItemMenu
-import app.vimusic.android.ui.components.themed.Scaffold
+import app.vimusic.android.ui.components.themed.WaveDetailScaffold
 import app.vimusic.android.ui.items.AlbumItem
 import app.vimusic.android.ui.items.AlbumItemPlaceholder
 import app.vimusic.android.ui.items.ArtistItem
@@ -78,19 +78,18 @@ fun SearchResultScreen(query: String, onSearchAgain: () -> Unit) {
                 )
             }
 
-            Scaffold(
+            WaveDetailScaffold(
                 key = "searchresult",
-                topIconButtonId = R.drawable.chevron_back,
-                onTopIconButtonClick = pop,
+                tabs = listOf(
+                    R.string.songs to R.drawable.musical_notes,
+                    R.string.albums to R.drawable.disc,
+                    R.string.artists to R.drawable.person,
+                    R.string.videos to R.drawable.film,
+                    R.string.playlists to R.drawable.playlist
+                ),
+                onBack = pop,
                 tabIndex = UIStatePreferences.searchResultScreenTabIndex,
-                onTabChange = { UIStatePreferences.searchResultScreenTabIndex = it },
-                tabColumnContent = {
-                    tab(0, R.string.songs, R.drawable.musical_notes)
-                    tab(1, R.string.albums, R.drawable.disc)
-                    tab(2, R.string.artists, R.drawable.person)
-                    tab(3, R.string.videos, R.drawable.film)
-                    tab(4, R.string.playlists, R.drawable.playlist)
-                }
+                onTabChange = { UIStatePreferences.searchResultScreenTabIndex = it }
             ) { tabIndex ->
                 saveableStateHolder.SaveableStateProvider(tabIndex) {
                     when (tabIndex) {
