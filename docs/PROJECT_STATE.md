@@ -2,7 +2,15 @@
 
 Updated: 2026-12-02 WIB. Status: development; no production release authorized.
 
-## UI-06 — Search results and album detail (CI verified)
+## STABILITY-01 — normal-use observation
+- Baseline: UI-06, code `f48cd6df016b3ecfd9fcfd79a441e46d5402f815`, debug versionCode 17.
+- Start: evening of 2026-12-02 WIB, after owner accepted UI-06. Target review: evening of 2026-12-05 WIB (approximately 72 hours of normal use, not continuous playback).
+- Owner reports the UI is satisfactory and full-album listening works without unrelated tracks interrupting the album. This is positive owner feedback, not exhaustive functional QC.
+- Freeze code changes during observation unless a material issue requires a fix; record any changed baseline and restart observation when appropriate.
+- Check normal and screen-off playback, album sequence, song switching/search, playlist/favorite/history retention, Bluetooth when available, Wi-Fi/mobile transitions, app reopening, unexpected crashes/freezes and abnormal battery/heat. Report bugs immediately with reproduction steps; use redacted logs when available.
+- No production release, merge or OTA implementation during this observation. Review actual results before proceeding to OTA-01.
+
+## UI-06 — Search results and album detail (CI verified; owner visual acceptance)
 - Tested code commit: `f48cd6df016b3ecfd9fcfd79a441e46d5402f815` on `wave-ui-01`.
 - [CI run 46911351840](https://github.com/diyanwinner/aleshawave/actions/runs/46911351840): success, 2026-12-02 22:15:31 WIB (5m 01s total).
 - [APK artifact](https://github.com/diyanwinner/aleshawave/actions/runs/46911351840/artifacts/15624695206): ZIP archive 32,934,209 bytes; SHA-256 `23997febeeccc53f10c45ecda2cd9abe7f558d7c96c7472b19ee00a9d09a58cc` (archive, not extracted APK digest).
@@ -11,8 +19,8 @@ Updated: 2026-12-02 WIB. Status: development; no production release authorized.
 - Scope: SearchResultScreen and AlbumScreen in portrait only. Add an opt-in WaveDetailScaffold based on the accepted UI-05 horizontal chips; preserve the five result categories and both album categories, existing saved tab states, back navigation, and player-aware bottom insets. Keep landscape navigation unchanged.
 - Cap album artwork container at 280 dp in portrait to avoid oversized artwork when the old rail disappears. Keep square artwork shape and metadata, song order, bookmark, share, shuffle, enqueue and download actions.
 - Search input, ArtistScreen UI-05, Home, Explore, player, providers, database and playback remain untouched. Search results use the existing artistRoute; separately verify the actual artist detail after selecting an artist from results.
-- Debug versionCode 17; same package and signing configuration. Permanent release version 14 unchanged. CI passed; phone installation, visual and functional QC pending. No merge or release publication.
-- Begin a fresh 72-hour normal-use observation on the accepted UI-06 build, not on a changing baseline.
+- Debug versionCode 17; same package and signing configuration. Permanent release version 14 unchanged. CI passed; owner accepted UI-06 on phone and reported satisfactory full-album playback. Detailed functional regression and data-retention QC pending. No merge or release publication.
+- STABILITY-01 begins on the accepted UI-06 baseline as described above.
 
 ## UI-05 — artist profile refinement (CI verified; owner visual acceptance)
 - Tested code commit: `bbda85581f8f89a65026a138e81563d7da796325` on `wave-ui-01`.
@@ -50,7 +58,8 @@ Updated: 2026-12-02 WIB. Status: development; no production release authorized.
 | UPDATE-01 | b1382fc, 1f5663a, 67bcf70 | CI passed; owner confirmed successful in-place upgrade from versionCode 14 to 15; signing/update milestone complete, explicit data retention check pending |
 | UI-04 | 3219801 | Search horizontal tabs and compact Explore genre grid; CI passed, owner visual acceptance complete |
 | UI-05 | bbda855 | Portrait artist profile horizontal tabs and compact artwork; CI passed, owner visual acceptance |
-| UI-06 | f48cd6d | Search results and album horizontal navigation; CI passed, device QC pending |
+| UI-06 | f48cd6d | Search results and album horizontal navigation; CI passed, owner visual acceptance |
+| STABILITY-01 | f48cd6d | 72-hour normal-use observation started; results pending |
 
 ## Decisions
 - Direct GitHub edits plus GitHub Actions are preferred for focused changes; no Codex used for these UI/signing changes.
@@ -62,14 +71,14 @@ Updated: 2026-12-02 WIB. Status: development; no production release authorized.
 - Debug versionCode 15 for first same-key upgrade test; release versionCode remains 14. Signing identity and workflow unchanged.
 - ALESHA DEVELOPMENT PROTOCOL V1: checkpoint every task, see AGENTS.md.
 
-## Next action — UI-06 QC and stability
-1. UI-06 CI passed; exact code SHA, package, certificate, versionCode 17 and artifact recorded above.
-2. Owner installs update without uninstalling. Search for an artist, switch all five result categories, tap an artist result, verify UI-05 artist tabs remain horizontal, then open an album and switch Lagu/Versi lain. Confirm back navigation, artwork, song playback and album actions.
-3. Check playlists/favorites/history remain available; verify playback, screen-off playback, Bluetooth and song switching during 72 hours of normal use after UI-06 acceptance.
-4. Record actual owner/device results. BUG-01 requires reproduction evidence; OTA-01 remains future work. Do not repeat accepted UI milestones unless a concrete problem is reported.
+## Next action — STABILITY-01
+1. Owner uses accepted UI-06 normally for approximately 72 hours; preserve the tested code baseline.
+2. During normal use verify search/artist/album navigation, playback and explicit data retention; report failures immediately.
+3. Review actual results around 2026-12-05 evening WIB and record pass/fail with any outstanding issues. Do not treat elapsed time alone as a passing test.
+4. BUG-01 requires reproduction evidence. Consider OTA-01 only after owner accepts stability results. Do not repeat accepted UI milestones unless a concrete problem is reported.
 
 ## Open limitations
-- First same-key in-place update and UI-04/UI-05 visual acceptance confirmed by owner. UI-06 device QC, explicit data retention and playback/functional regression checks pending.
+- First same-key in-place update and UI-04/UI-05 visual acceptance confirmed by owner. UI-06 visual acceptance confirmed by owner; STABILITY-01 functional and explicit data-retention checks remain open.
 - BUG-01 intermittent crash from older build: no reproducible log, root cause unknown.
 - Settings and other unrequested screens retain legacy layouts; only Search results and Album detail are targeted in UI-06.
 - Permanent release QC and OTA not completed.
