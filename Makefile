@@ -7,10 +7,10 @@ NEWPIPEEXTRACTOR_PATCH := patches/newpipeextractor.patch
 NEWPIPEEXTRACTOR_ANDROID10_PATCH := patches/newpipeextractor-android10.patch
 
 build: $(NEWPIPEEXTRACTOR_DIR)
-	NEWPIPE_EXTRACTOR_DIR=$(NEWPIPEEXTRACTOR_DIR) ./gradlew assembleHttp3Debug
+	NEWPIPE_EXTRACTOR_DIR=$(NEWPIPEEXTRACTOR_DIR) ./gradlew assembleHttp2OnlyDebug
 
 adbinstall: $(NEWPIPEEXTRACTOR_DIR)
-	NEWPIPE_EXTRACTOR_DIR=$(NEWPIPEEXTRACTOR_DIR) ./gradlew installHttp3Debug
+	NEWPIPE_EXTRACTOR_DIR=$(NEWPIPEEXTRACTOR_DIR) ./gradlew installHttp2OnlyDebug
 
 release: $(NEWPIPEEXTRACTOR_DIR)
 	NEWPIPE_EXTRACTOR_DIR=$(NEWPIPEEXTRACTOR_DIR) ./gradlew --no-daemon assembleHttp3Release

@@ -40,18 +40,28 @@ jobs:
           keytool -list -storetype JKS -keystore "$keystore_path" -storepass android -alias androiddebugkey > /dev/null
           echo "ALESHA_WAVE_DEBUG_KEYSTORE_PATH=$keystore_path" >> "$GITHUB_ENV"
 
-      - name: Build with Makefile
+      - name: Build HTTP2-only debug candidate
         run: make build
 
       - name: Confirm APK identity and debug certificate
         shell: bash
         run: |
           set -euo pipefail
-          apk="app/build/outputs/apk/http3/debug/app-http3-debug.apk"
+          apk="app/build/outputs/apk/http2Only/debug/app-http2Only-debug.apk"
           apksigner="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
           aapt="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           test -n "$apksigner"
           test -n "$aapt"
+          python3 - "$apk" <<'PY'
+          import sys
+          import zipfile
+          with zipfile.ZipFile(sys.argv[1]) as apk:
+              forbidden = [name for name in apk.namelist()
+                           if name.rsplit("/", 1)[-1] == "libkathttp3.so"]
+              if forbidden:
+                  raise SystemExit("HTTP2-only APK contains KatHttp3: " + ", ".join(forbidden))
+          print("HTTP2-only APK: libkathttp3.so absent")
+          PY
           expected="$(keytool -exportcert -storetype JKS -keystore "$ALESHA_WAVE_DEBUG_KEYSTORE_PATH" -storepass android -alias androiddebugkey | sha256sum | cut -d' ' -f1)"
           certs="$("$apksigner" verify --verbose --print-certs "$apk")"
           printf '%s\n' "$certs"
@@ -65,6 +75,10 @@ jobs:
             echo "::error::APK certificate does not match the dedicated debug keystore."
             exit 1
           fi
+          if [ "${actual,,}" != "6dfdf53169ff195826563081ea9af414af5b731fafbb21825cf3d015565b20a9" ]; then
+            echo "::error::APK certificate differs from the established WAVE debug identity."
+            exit 1
+          fi
           badging="$("$aapt" dump badging "$apk")"
           package_line="$(printf '%s\n' "$badging" | grep '^package:' || true)"
           printf '%s\n' "$package_line"
@@ -72,10 +86,14 @@ jobs:
             echo "::error::Unexpected APK package identity."
             exit 1
           fi
+          if [[ "$package_line" != *"versionCode='18'"* || "$package_line" != *"versionName='0.1.0-HTTP2ONLY-DEBUG'"* ]]; then
+            echo "::error::Unexpected stabilization candidate version."
+            exit 1
+          fi
       - uses: actions/upload-artifact@v7
         with:
-          name: app-debug.apk
-          path: app/build/outputs/apk/http3/debug/app-http3-debug.apk
+          name: app-http2Only-debug.apk
+          path: app/build/outputs/apk/http2Only/debug/app-http2Only-debug.apk
           if-no-files-found: error
       - name: Remove temporary debug keystore
         if: always()

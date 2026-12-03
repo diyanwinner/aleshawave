@@ -2,12 +2,12 @@
 
 Updated: 2026-12-03 WIB. Status: development; no production release authorized.
 
-## BUG-01 — native HTTP/3 abort (confirmed; remediation pending)
+## BUG-01 — HTTP/2-only stabilization candidate (owner approved; CI pending)
 - Owner reported two force closes on 2026-12-03 morning, on UI-06 versionCode 17. ADB crash and exit-info logs confirm native SIGABRT at 08:01:10 and 08:02:15 WIB (process exit record timestamps), both in libkathttp3.so, with ngtcp2 conn_update_timestamp assertion failing because last_ts <= ts is false. Native build ID matches the earlier 2026-12-01 23:30 crash involving destroyed mutex in kathttp3_client_cancel. Exact native lifecycle/threading trigger is not yet established; the earlier crash is a different failure signature in the same library.
 - The supplied general logcat only covers approximately 22:16–22:18 WIB, not the morning crash lead-up. Exit-info also includes distinct system/user-requested exits; do not classify those as these two native crashes. Raw device logs are not committed.
 - Repository inspection: HTTP/3 flavor includes KatHttp3 v0.1.32. Existing http2Only flavor excludes libkathttp3.so and uses Media3 DefaultHttpDataSource for playback, fallback NewPipe downloader and no-op application HTTP/3 initialization. Flavor has no applicationId suffix; same debug signing config, versionName suffix -HTTP2ONLY.
-- Proposed next step, pending owner approval: BUG-01 HTTP/2-only stabilization candidate, debug versionCode 18, same package and persistent signing. Switch debug CI build and artifact path consistently; verify archive has no libkathttp3.so, APK package/certificate/version, then in-place install and validate playback, catalog/search/artwork, album order, retained data and network changes. Keep HTTP/3 source and release signing untouched. This is an isolation/mitigation, not a proven upstream native fix; restart 72-hour stability observation only after candidate acceptance.
-- STABILITY-01 on versionCode 17 did not meet zero-native-crash target. OTA-01 remains on hold. No application code or build workflow changes made in this investigation.
+- Owner approved HTTP/2-only candidate on 2026-12-03 WIB, using hybrid workflow (direct GitHub edits and owner device QC; Codex reserved for complex engineering). Implemented debug versionCode 18, Makefile build/adbinstall now use existing http2Only flavor; CI builds and uploads that APK and fails if libkathttp3.so is present or package/version/certificate differ from the established identity. HTTP/3 source, production version and release signing/workflow remain untouched. This is mitigation/isolation, not a proven upstream native fix.
+- STABILITY-01 on versionCode 17 did not meet zero-native-crash target. OTA-01 remains on hold. Candidate configuration changes committed with this checkpoint; build and device verification remain pending. No UI, database, provider or playback implementation code edited.
 
 ## STABILITY-01 — original normal-use observation
 - Baseline: UI-06, code `f48cd6df016b3ecfd9fcfd79a441e46d5402f815`, debug versionCode 17.
@@ -67,7 +67,7 @@ Updated: 2026-12-03 WIB. Status: development; no production release authorized.
 | UI-05 | bbda855 | Portrait artist profile horizontal tabs and compact artwork; CI passed, owner visual acceptance |
 | UI-06 | f48cd6d | Search results and album horizontal navigation; CI passed, owner visual acceptance |
 | STABILITY-01 | f48cd6d | Failed zero-crash criterion: two native crashes; candidate observation pending |
-| BUG-01 | f48cd6d | Native HTTP/3 crash signature confirmed; mitigation pending |
+| BUG-01 | Candidate after 2b06fc8 | HTTP/2-only candidate versionCode 18; CI/device QC pending |
 
 ## Decisions
 - Direct GitHub edits plus GitHub Actions are preferred for focused changes; no Codex used for these UI/signing changes.
@@ -80,8 +80,8 @@ Updated: 2026-12-03 WIB. Status: development; no production release authorized.
 - ALESHA DEVELOPMENT PROTOCOL V1: checkpoint every task, see AGENTS.md.
 
 ## Next action — BUG-01
-1. Obtain owner approval for the focused HTTP/2-only candidate described above; do not alter UI, data schema or release signing.
-2. Verify build, absence of native KatHttp3 library, package, same certificate and incremented debug versionCode; then test direct update and actual device behavior.
+1. Owner approved and candidate configuration implemented. Verify exact candidate SHA and CI results (including APK archive absence of libkathttp3.so, package, established certificate, versionCode 18 and HTTP2ONLY versionName), then record artifact link.
+2. Install directly over v17 without uninstalling; confirm playback, catalog/search/artwork, album sequence, screen-off playback, playlist/favorite/history retention and network changes. If installation fails, stop; do not erase app data.
 3. Restart 72-hour normal-use stability observation on the accepted candidate; report new crashes immediately. OTA-01 remains deferred until stability is demonstrated.
 
 ## Open limitations
