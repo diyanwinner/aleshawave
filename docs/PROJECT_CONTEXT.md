@@ -13,7 +13,7 @@ Updated 2026-12-03 WIB. Read PROJECT_STATE.md for the active checkpoint.
 - Kotlin namespace: `app.vimusic.android`.
 - Development ID: `com.aleshalabs.wave.debug`; production ID: `com.aleshalabs.wave`.
 - Stable development signing uses a separate owner-held debug key and a branch-restricted GitHub environment. Permanent release signing stays owner-controlled; do not expose key material or use it for debug.
-- Canonical development candidate: HTTP/2-only debug (BUG-01, versionCode 18; CI/device QC pending); HTTP/3 source and both production release flavors retained. Existing release QC is distinct from debug CI.
+- Canonical development candidate: HTTP/2-only debug (BUG-01, versionCode 18; CI passed, device QC pending); HTTP/3 source and both production release flavors retained. Existing release QC is distinct from debug CI.
 - Android requires matching package/signing identity for in-place updates; bump versionCode for distributed updates. Migration from an older debug signing identity may require uninstall after a verified backup. The in-app Room database backup includes playlists/favorites/history but not all settings/cache/media/permissions (see WAVE-SIGN-01).
 
 ## Design and roadmap
@@ -24,7 +24,7 @@ Updated 2026-12-03 WIB. Read PROJECT_STATE.md for the active checkpoint.
 - UI-05: portrait artist profile horizontal navigation and compact artwork; all six tabs/actions retained, landscape unchanged. Debug versionCode 16; CI passed and owner accepted the visual result. Functional QC pending.
 - UI-06: portrait Search results and Album detail horizontal category navigation, compact album artwork; debug versionCode 17. Preserve accepted UI-05 artist profile and existing data/playback. CI passed; owner accepted UI-06 and reported satisfactory full-album playback.
 - STABILITY-01: approximately 72 hours of normal use on unchanged UI-06, evening 2026-12-02 to evening 2026-12-05 WIB; review actual functional and data-retention results before OTA-01.
-- BUG-01: confirmed two native SIGABRT crashes on UI-06, 2026-12-03, in KatHttp3/ngtcp2 timestamp assertion. Owner approved existing HTTP/2-only flavor as mitigation candidate; debug build/CI configured for versionCode 18 with explicit native-library exclusion and identity checks. CI/device validation pending. STABILITY-01 original baseline failed zero-crash criterion; restart on accepted candidate. No upstream fix claimed.
+- BUG-01: confirmed two native SIGABRT crashes on UI-06, 2026-12-03, in KatHttp3/ngtcp2 timestamp assertion. Owner approved existing HTTP/2-only flavor as mitigation candidate; debug build/CI configured for versionCode 18 with explicit native-library exclusion and identity checks. CI passed for `6aa64ee` and verified APK contains no `libkathttp3.so`, same certificate/package and versionCode 18. Device validation pending. STABILITY-01 original baseline failed zero-crash criterion; restart on accepted candidate. No upstream fix claimed.
 - OTA-01: owner-controlled release/update source, increasing versionCode, canonical APK, checksum/certificate and package validation, Android installer consent. Do not enable unrelated upstream updates or publish without approval.
 - Before permanent release: review release workflow against current Build Tools output, run owner-authorized signed QC and verify data migration and same-key updates.
 - ALESHA CINEMA is a separate future project, outside WAVE scope.
