@@ -1,6 +1,6 @@
 # ALESHA WAVE — Project context
 
-Updated 2026-12-02 WIB. Read PROJECT_STATE.md for the active checkpoint.
+Updated 2026-12-03 WIB. Read PROJECT_STATE.md for the active checkpoint.
 
 ## Product
 - ALESHA Labs personal Android music application; tagline **Sound Without Noise.**
@@ -24,7 +24,7 @@ Updated 2026-12-02 WIB. Read PROJECT_STATE.md for the active checkpoint.
 - UI-05: portrait artist profile horizontal navigation and compact artwork; all six tabs/actions retained, landscape unchanged. Debug versionCode 16; CI passed and owner accepted the visual result. Functional QC pending.
 - UI-06: portrait Search results and Album detail horizontal category navigation, compact album artwork; debug versionCode 17. Preserve accepted UI-05 artist profile and existing data/playback. CI passed; owner accepted UI-06 and reported satisfactory full-album playback.
 - STABILITY-01: approximately 72 hours of normal use on unchanged UI-06, evening 2026-12-02 to evening 2026-12-05 WIB; review actual functional and data-retention results before OTA-01.
-- BUG-01: one reported crash when changing songs through search; capture reproducible steps/log before modifying playback.
+- BUG-01: confirmed two native SIGABRT crashes on UI-06, 2026-12-03, in KatHttp3/ngtcp2 timestamp assertion. Existing HTTP/2-only flavor is the proposed mitigation candidate; owner approval and CI/device validation pending. STABILITY-01 original baseline failed zero-crash criterion; restart on accepted candidate. No upstream fix claimed.
 - OTA-01: owner-controlled release/update source, increasing versionCode, canonical APK, checksum/certificate and package validation, Android installer consent. Do not enable unrelated upstream updates or publish without approval.
 - Before permanent release: review release workflow against current Build Tools output, run owner-authorized signed QC and verify data migration and same-key updates.
 - ALESHA CINEMA is a separate future project, outside WAVE scope.
