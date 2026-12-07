@@ -1,13 +1,13 @@
 # ALESHA WAVE — Active project checkpoint
 
-Updated: 2026-12-06 WIB. Status: development; no production release authorized.
+Updated: 2026-12-07 WIB. Status: development; no production release authorized.
 
-## STABILITY-02 — owner acceptance; timed observation not yet complete
+## STABILITY-02 — PASS (owner-reported normal use)
 - Baseline: HTTP/2-only debug versionCode 18, code commit `6aa64ee936c3359ce7874c667d2e19cbed063edd`; CI run 47138039010 passed. No code changes since that build.
 - On 2026-12-06 at 13:44 WIB the owner reported the candidate passed normal use, with no observed bugs, crashes, freezes or force closes. Record this as positive owner-reported device acceptance, not independent log verification or exhaustive regression coverage.
-- Timing: CI completed 2026-12-03 at 22:29:44 WIB, so at the report time only about 63h14m had elapsed since build completion. Exact installation/observation start time is not confirmed. The earliest possible 72-hour endpoint is 2026-12-06 22:29:44 WIB; actual endpoint is 72 hours after installation/acceptance. Keep the baseline unchanged and obtain final confirmation after that interval.
+- Follow-up 2026-12-07 22:59 WIB: owner reports all remains smooth and requests continuation. This is about 96h29m after the candidate CI completed on 2026-12-03 22:29:44 WIB, and after the planned earliest review. Accept normal-use stability on owner report; exact installation timestamp and independently measured 72-hour runtime are unavailable. Do not claim continuous playback or exhaustive tests.
 - BUG-01 mitigation is successful in observed normal use so far; the upstream HTTP/3 defect itself is not fixed. Do not reintroduce KatHttp3 without separate justification and validation.
-- Explicit retention and individual functional checks (playlists/favorites/history, screen-off, Bluetooth and network transitions) have not been separately reported. No release, merge or OTA implementation authorized. Prepare OTA-01 discussion after timed confirmation; do not change code merely to record this checkpoint.
+- Explicit retention and individual functional checks (playlists/favorites/history, screen-off, Bluetooth and network transitions) have not been separately reported. OPPO compatibility is not separately confirmed. No release, merge or permanent signing authorized. Proceed to OTA-01 design discussion; no application code changed.
 
 ## BUG-01 — HTTP/2-only stabilization candidate (CI verified; positive owner device report)
 - Tested candidate code commit: `6aa64ee936c3359ce7874c667d2e19cbed063edd` on `wave-ui-01`.
@@ -18,7 +18,7 @@ Updated: 2026-12-06 WIB. Status: development; no production release authorized.
 - The supplied general logcat only covers approximately 22:16–22:18 WIB, not the morning crash lead-up. Exit-info also includes distinct system/user-requested exits; do not classify those as these two native crashes. Raw device logs are not committed.
 - Repository inspection: HTTP/3 flavor includes KatHttp3 v0.1.32. Existing http2Only flavor excludes libkathttp3.so and uses Media3 DefaultHttpDataSource for playback, fallback NewPipe downloader and no-op application HTTP/3 initialization. Flavor has no applicationId suffix; same debug signing config, versionName suffix -HTTP2ONLY.
 - Owner approved HTTP/2-only candidate on 2026-12-03 WIB, using hybrid workflow (direct GitHub edits and owner device QC; Codex reserved for complex engineering). Implemented debug versionCode 18, Makefile build/adbinstall now use existing http2Only flavor; CI builds and uploads that APK and fails if libkathttp3.so is present or package/version/certificate differ from the established identity. HTTP/3 source, production version and release signing/workflow remain untouched. This is mitigation/isolation, not a proven upstream native fix.
-- STABILITY-01 on versionCode 17 did not meet zero-native-crash target. OTA-01 remains on hold. Candidate configuration changes committed with this checkpoint; CI verification passed; owner reports normal use without crashes or freezes on the candidate. Timed observation and explicit functional/retention checks remain pending. No UI, database, provider or playback implementation code edited.
+- STABILITY-01 on versionCode 17 did not meet zero-native-crash target. OTA-01 was held during observation. Candidate configuration changes were committed and CI verification passed; owner now accepts normal-use stability on v18. Separate functional/retention checks remain pending. No UI, database, provider or playback implementation code edited.
 
 ## STABILITY-01 — original normal-use observation
 - Baseline: UI-06, code `f48cd6df016b3ecfd9fcfd79a441e46d5402f815`, debug versionCode 17.
@@ -79,7 +79,7 @@ Updated: 2026-12-06 WIB. Status: development; no production release authorized.
 | UI-06 | f48cd6d | Search results and album horizontal navigation; CI passed, owner visual acceptance |
 | STABILITY-01 | f48cd6d | Failed zero-crash criterion: two native crashes; candidate observation pending |
 | BUG-01 | 6aa64ee | HTTP/2-only v18; CI passed; owner reports no recurrence so far |
-| STABILITY-02 | 6aa64ee | Owner normal-use acceptance; full 72-hour confirmation pending |
+| STABILITY-02 | 6aa64ee | PASS: owner normal-use acceptance on Dec 6 and follow-up Dec 7; exact install time unrecorded |
 
 ## Decisions
 - Direct GitHub edits plus GitHub Actions are preferred for focused changes; no Codex used for these UI/signing changes.
@@ -91,15 +91,16 @@ Updated: 2026-12-06 WIB. Status: development; no production release authorized.
 - Debug versionCode 15 for first same-key upgrade test; release versionCode remains 14. Signing identity and workflow unchanged.
 - ALESHA DEVELOPMENT PROTOCOL V1: checkpoint every task, see AGENTS.md.
 
-## Next action — STABILITY-02 completion
-1. Keep the accepted HTTP/2-only v18 baseline unchanged; no repeat build required.
-2. Confirm no crashes/freezes/force closes after 72 hours from actual installation. Earliest possible endpoint is 2026-12-06 22:29:44 WIB, based on CI completion; installation time may be later.
-3. Record any separately confirmed functional and data-retention checks without assuming them from general acceptance.
-4. Discuss OTA-01 scope with owner after timed stability confirmation. No implementation, merge or release without approval.
+## Next action — OTA-01 design and staged implementation (proposal)
+- Source inspection at `607c198`: About.kt and VersionCheckWorker still query haturatu/ViMusic for debug only, compare parsed version names, and open external release pages. Production checker is hidden. The ALESHA repository is public; its signed APK QC workflow is manual, restricted to master, and does not publish releases. It still verifies both transport flavors at hard-coded release versionCode 14 and uses an older signer-output parser.
+- Proposed OTA-01A: replace upstream update routing with ALESHA-owned, explicit channel metadata, versionCode comparison, no cross-channel updates, fail-closed error handling, manual check first. Use test fixtures for debug; do not publish debug keys/APKs or embed GitHub credentials. Preserve upstream attribution.
+- Proposed OTA-01B: bounded APK download, size/SHA-256 validation, expected package, versionCode and signing certificate verification; invoke Android installer only with user consent. Keep playback, Room and accepted UI unchanged outside updater settings. Test malformed metadata, stale versions, mismatched signatures/packages, corrupted files, offline and interrupted downloads.
+- Proposed release preparation: HTTP/2-only canonical production APK, owner-approved signing QC and explicit migration/retention testing. Debug and production IDs/keys differ, so initial production installation is separate; use verified database backup/restore and keep debug until confirmed. Review CI version and signer checks before any release.
+- Proposed OTA-01C: owner-approved production distribution via GitHub Releases and versioned metadata, stable channel only; test two same-key releases and data retention before broader distribution. No VPS or embedded access token. Do not publish, merge or use permanent signing credentials without explicit approval. No redundant build for this documentation checkpoint.
 
 ## Open limitations
 - First same-key in-place update and UI-04/UI-05 visual acceptance confirmed by owner. UI-06 visual acceptance confirmed by owner; STABILITY-01 functional and explicit data-retention checks remain open.
-- BUG-01: native HTTP/3 crash evidence confirmed; mitigation has positive owner-reported results on v18. Exact upstream trigger remains unknown; full timed observation and separate functional/retention checks pending.
+- BUG-01: native HTTP/3 crash evidence confirmed; mitigation accepted in owner normal use on v18. Exact upstream trigger and installation timestamp remain unknown; separate functional/retention checks pending.
 - Settings and other unrequested screens retain legacy layouts; only Search results and Album detail are targeted in UI-06.
 - Permanent release QC and OTA not completed.
 

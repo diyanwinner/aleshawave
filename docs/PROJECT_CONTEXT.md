@@ -1,6 +1,6 @@
 # ALESHA WAVE — Project context
 
-Updated 2026-12-06 WIB. Read PROJECT_STATE.md for the active checkpoint.
+Updated 2026-12-07 WIB. Read PROJECT_STATE.md for the active checkpoint.
 
 ## Product
 - ALESHA Labs personal Android music application; tagline **Sound Without Noise.**
@@ -25,8 +25,8 @@ Updated 2026-12-06 WIB. Read PROJECT_STATE.md for the active checkpoint.
 - UI-06: portrait Search results and Album detail horizontal category navigation, compact album artwork; debug versionCode 17. Preserve accepted UI-05 artist profile and existing data/playback. CI passed; owner accepted UI-06 and reported satisfactory full-album playback.
 - STABILITY-01: approximately 72 hours of normal use on unchanged UI-06, evening 2026-12-02 to evening 2026-12-05 WIB; review actual functional and data-retention results before OTA-01.
 - BUG-01: confirmed two native SIGABRT crashes on UI-06, 2026-12-03, in KatHttp3/ngtcp2 timestamp assertion. Owner approved existing HTTP/2-only flavor as mitigation candidate; debug build/CI configured for versionCode 18 with explicit native-library exclusion and identity checks. CI passed for `6aa64ee` and verified APK contains no `libkathttp3.so`, same certificate/package and versionCode 18. Owner reported no bugs, crashes, freezes or force closes on 2026-12-06 13:44 WIB. STABILITY-01 original baseline failed zero-crash criterion; HTTP/2-only mitigation shows positive results. No upstream fix claimed.
-- STABILITY-02: owner accepts v18 normal-use results. Formal 72-hour confirmation pending because the report precedes the earliest possible endpoint (2026-12-06 22:29:44 WIB, based on CI completion); exact installation time not confirmed. Keep code unchanged, record final owner confirmation and outstanding individual functional/data-retention checks before OTA-01.
-- OTA-01: owner-controlled release/update source, increasing versionCode, canonical APK, checksum/certificate and package validation, Android installer consent. Do not enable unrelated upstream updates or publish without approval.
+- STABILITY-02: PASS for owner-reported normal use. Follow-up 2026-12-07 22:59 WIB confirms all remains smooth, about 96h29m after CI completion. Exact installation time, continuous runtime and separate functional/data-retention checks are unverified. Proceed to OTA-01 design discussion on the accepted HTTP/2-only baseline.
+- OTA-01 proposal: ALESHA-owned GitHub Releases and channel-specific metadata; staged manual checker, validated APK download and Android installer consent, then owner-approved HTTP/2-only production signing/migration and two-version update QC. No cross-channel updates, embedded credentials, or unrelated upstream updates. See PROJECT_STATE.md for source findings and proposed scope; no implementation or publication authorized yet.
 - Before permanent release: review release workflow against current Build Tools output, run owner-authorized signed QC and verify data migration and same-key updates.
 - ALESHA CINEMA is a separate future project, outside WAVE scope.
 
