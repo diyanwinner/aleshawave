@@ -6,6 +6,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.session.CommandButton
 import androidx.media3.session.SessionCommand
+import androidx.media3.session.SessionError
 import androidx.media3.session.SessionResult
 import app.vimusic.android.R
 import app.vimusic.android.repositories.PlayerRepository
@@ -58,7 +59,7 @@ class AutoCommandHandler(
             MOVE -> { validateQueue(args); queue.move(args.getInt(ARG_INDEX, -1), args.getInt(ARG_TO_INDEX, -1), args.getString(ARG_EXPECTED_ID)) }
             SHUFFLE -> queue.player.shuffleModeEnabled = !queue.player.shuffleModeEnabled
             REPEAT -> queue.player.repeatMode = (queue.player.repeatMode + 1) % 3
-            else -> return@withContext SessionResult(SessionResult.RESULT_ERROR_NOT_SUPPORTED)
+            else -> return@withContext SessionResult(SessionError.ERROR_NOT_SUPPORTED)
         }
         SessionResult(SessionResult.RESULT_SUCCESS)
     }

@@ -118,8 +118,8 @@ class AutoSessionCallback(
     }
 
     override fun onCustomCommand(session: MediaSession, controller: MediaSession.ControllerInfo, customCommand: SessionCommand, args: Bundle): ListenableFuture<SessionResult> = future {
-        if (!PlayerPreferences.isAndroidAutoEnabled && controller.packageName != context.packageName) SessionResult(SessionResult.RESULT_ERROR_PERMISSION_DENIED)
-        else try { commands.execute(customCommand.customAction, args) } catch (error: IllegalArgumentException) { Log.w("AutoSession", "Invalid custom command arguments", error); SessionResult(SessionResult.RESULT_ERROR_BAD_VALUE) }
+        if (!PlayerPreferences.isAndroidAutoEnabled && controller.packageName != context.packageName) SessionResult(SessionError.ERROR_PERMISSION_DENIED)
+        else try { commands.execute(customCommand.customAction, args) } catch (error: IllegalArgumentException) { Log.w("AutoSession", "Invalid custom command arguments", error); SessionResult(SessionError.ERROR_BAD_VALUE) }
     }
 
     private fun <T : Any> library(block: suspend () -> LibraryResult<T>): ListenableFuture<LibraryResult<T>> = future {
