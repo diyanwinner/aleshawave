@@ -1,9 +1,32 @@
 # ALESHA WAVE — Active project checkpoint
 
-Updated: 2026-12-07 WIB. Status: development; no production release authorized.
+Updated: 2026-12-08 WIB. Status: development; no production release authorized.
+
+## HYBRID-02 / WAVE-LOCAL checkpoint
+
+- Development branch: wave-ui-01.
+- Local lint-fix code commit: 057bfe5e072919d5866e127a0a54e30b16c6f029.
+- WAVE-LOCAL-01A/B: Windows, JDK 17, Android SDK 37.1, Build Tools 37.0.0 and patched NewPipeExtractor v0.26.3 prepared.
+- WAVE-LOCAL-01C: baseline HTTP2-only debug APK built locally in 18m 26s; static APK verification passed.
+- WAVE-LOCAL-LINT-01: resolved 36 Media3 lint errors in AutoCommandHandler, AutoSessionCallback and PrecacheService.
+- Final lint: 0 errors, 44 warnings, 1 hint.
+- WAVE-LOCAL-01D: incremental build passed in 30s. Package, version, original certificate, v2 signature, 16 KB ZIP alignment and absence of libkathttp3.so verified.
+- WAVE-LOCAL-01E: local build engine C:\ALESHA-LABS\build-wave.ps1 completed its first full build/QC run in 2m 11s; APK build took 28s.
+- APK: com.aleshalabs.wave.debug, versionCode 18, versionName 0.1.0-HTTP2ONLY-DEBUG, 26.82 MiB.
+- APK SHA-256: A6526C54D3565B3410559C99B680DF6231477DEDCFA449B9473863040A52B4C4.
+- Debug certificate SHA-256: 6dfdf53169ff195826563081ea9af414af5b731fafbb21825cf3d015565b20a9.
+- Artifact: C:\ALESHA-LABS\artifacts\wave\ALESHA-WAVE-18-HTTP2-DEBUG-20261208-224750-A6526C54.apk.
+- Unit tests: NOT AVAILABLE. No app unit test results; do not claim tests passed.
+- Remaining QC: 44 lint warnings, native ELF alignment, explicit device regression/retention testing and build-engine failure-path validation.
+- Previous CI-built v18 received owner normal-use acceptance. The local lint-fix APK has not received separate device acceptance.
+- Local milestones completed without Codex execution or a new GitHub Actions build.
+- HYBRID-02: Protocol V2, local-first execution and manual debug CI fallback. Default branch and permanent release workflow remain unchanged.
+- Manual debug CI availability on GitHub is not yet verified.
+- Next: review and synchronize protocol changes with owner approval, then continue WAVE-OTA-01A.
+- No production signing, publication or merge authorized.
 
 ## STABILITY-02 — PASS (owner-reported normal use)
-- Baseline: HTTP/2-only debug versionCode 18, code commit `6aa64ee936c3359ce7874c667d2e19cbed063edd`; CI run 47138039010 passed. No code changes since that build.
+- Baseline: HTTP/2-only debug versionCode 18, code commit `6aa64ee936c3359ce7874c667d2e19cbed063edd`; CI run 47138039010 passed. No code changes during STABILITY-02 observation; later local lint fixes are recorded above.
 - On 2026-12-06 at 13:44 WIB the owner reported the candidate passed normal use, with no observed bugs, crashes, freezes or force closes. Record this as positive owner-reported device acceptance, not independent log verification or exhaustive regression coverage.
 - Follow-up 2026-12-07 22:59 WIB: owner reports all remains smooth and requests continuation. This is about 96h29m after the candidate CI completed on 2026-12-03 22:29:44 WIB, and after the planned earliest review. Accept normal-use stability on owner report; exact installation timestamp and independently measured 72-hour runtime are unavailable. Do not claim continuous playback or exhaustive tests.
 - BUG-01 mitigation is successful in observed normal use so far; the upstream HTTP/3 defect itself is not fixed. Do not reintroduce KatHttp3 without separate justification and validation.
@@ -82,14 +105,14 @@ Updated: 2026-12-07 WIB. Status: development; no production release authorized.
 | STABILITY-02 | 6aa64ee | PASS: owner normal-use acceptance on Dec 6 and follow-up Dec 7; exact install time unrecorded |
 
 ## Decisions
-- Direct GitHub edits plus GitHub Actions are preferred for focused changes; no Codex used for these UI/signing changes.
+- Historical UI/signing changes used direct GitHub edits and GitHub Actions. Protocol V2 now prefers local build and QC; CI is a manual fallback.
 - Persistent debug signing: existing owner-held debug keystore; environment restricted to `wave-ui-01`. Gradle uses explicit path in CI. CI verifies matching certificate and package before upload.
 - Initial verification failures were traced to signer output parsing. Build Tools output in successful run: `V2 Signer: certificate SHA-256 digest:`. Do not restore the obsolete exact `Signer #1` parser.
 - Release key/environment remains separate and must not be modified as part of debug work. Do not publish the debug build as production.
 - Owner accepted Home and player appearance. UI-04 scope explicitly limited to Search's Daring/Pustaka tabs and Explore genre proportions. Settings, Home navigation, mini/full player, data and playback stay unchanged. Screenshots show mini-player below Home navigation; do not move it without a separate request.
 - UI-04: portrait fits two genre cards across the available width; landscape can fit three. Preserve all genres and horizontal browsing, with compact text padding and matching loading widths. Search retains both modes, query state and back navigation; results and Settings are outside this scope.
 - Debug versionCode 15 for first same-key upgrade test; release versionCode remains 14. Signing identity and workflow unchanged.
-- ALESHA DEVELOPMENT PROTOCOL V1: checkpoint every task, see AGENTS.md.
+- ALESHA DEVELOPMENT PROTOCOL V2: local-first execution and checkpoint every task, see AGENTS.md.
 
 ## Next action — OTA-01 design and staged implementation (proposal)
 - Source inspection at `607c198`: About.kt and VersionCheckWorker still query haturatu/ViMusic for debug only, compare parsed version names, and open external release pages. Production checker is hidden. The ALESHA repository is public; its signed APK QC workflow is manual, restricted to master, and does not publish releases. It still verifies both transport flavors at hard-coded release versionCode 14 and uses an older signer-output parser.

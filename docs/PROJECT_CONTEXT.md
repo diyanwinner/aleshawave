@@ -1,13 +1,27 @@
 # ALESHA WAVE — Project context
 
-Updated 2026-12-07 WIB. Read PROJECT_STATE.md for the active checkpoint.
+Updated 2026-12-08 WIB. Read PROJECT_STATE.md for the active checkpoint.
 
 ## Product
 - ALESHA Labs personal Android music application; tagline **Sound Without Noise.**
 - Fork of ViMusic (haturatu/ViMusic), retaining upstream acknowledgments and GPL-3.0 licensing. Kotlin, Jetpack Compose, Gradle, Room local data, Media3/ExoPlayer and existing music providers.
 - Royal Purple / Obsidian identity, clean and comfortable mobile UI, low overhead. No new VPS, cloud database, or recurring service cost planned; GitHub Actions subject to its usage limits.
 - Preserve playback, screen-off playback, existing user data and features. No unnecessary redesign of accepted player controls.
-- Target manual testing: Samsung Galaxy A05, Android 15. Owner can test from phone; laptop not required for CI or GitHub edits.
+- Target manual testing: Samsung Galaxy A05, Android 15. Owner performs device QC and uses the local Windows build engine for build, lint, testing, signing and static APK verification.
+
+## Development workflow V2
+
+- Local-first: ChatGPT architecture/review, Codex scoped coding/documentation, owner PowerShell build and QC.
+- Local repository: C:\ALESHA-LABS\alesha-wave.
+- Build engine: C:\ALESHA-LABS\build-wave.ps1.
+- Verified artifacts: C:\ALESHA-LABS\artifacts\wave.
+- JDK 17, SDK 37.1, Build Tools 37.0.0, patched NewPipeExtractor v0.26.3.
+- Keep WAVE and EXPERIENCE build/signing configurations separate.
+- HTTP2-only debug is the canonical local candidate.
+- GitHub Actions is an owner-authorized manual fallback, subject to default-branch workflow availability.
+- Local validation is not a substitute for actual device acceptance.
+- Missing automated tests are reported as NOT AVAILABLE.
+- See AGENTS.md for the complete execution policy.
 
 ## Identity
 - Kotlin namespace: `app.vimusic.android`.
