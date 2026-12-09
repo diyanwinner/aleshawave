@@ -1,6 +1,28 @@
 # ALESHA WAVE — Active project checkpoint
 
-Updated: 2026-12-08 WIB. Status: development; no production release authorized.
+Updated: 2026-12-09 WIB. Status: development; no production release authorized.
+
+## WAVE-OTA-01A-R1 — focused review corrections (unvalidated)
+
+- Branch `wave-ui-01`, unchanged HEAD `8dd58aa0bf7eb95456dc13ae9d89ae2f90c4085e`; OTA-01A and R1 remain uncommitted source edits. The next owner-built debug candidate is planned for versionCode 19; this task did not bump it. Packaged debug metadata now simulates versionCode 20 and is visibly labelled a local simulation in English and Indonesian. The fixture URL is illustrative only; no debug APK is published, downloaded or offered in the UI. Debug still never contacts the stable metadata endpoint.
+- Equal metadata versionCode alone yields “up to date”; older metadata yields a separate stale-metadata state and is not shown as the latest validated version. No downgrade action exists.
+- Old `version_check_worker` cancellation now occurs only in `MainApplication` startup. About has no duplicate cleanup. No inherited updater call sites remain; database backup and other workers are unchanged.
+- Strict flat JSON preflight rejects duplicate keys, trailing content, nested values and non-integer numeric literals before NanoJSON parsing. The fixed stable endpoint and GitHub redirect allowlist remain. A 12-second overall monotonic deadline, per-operation timeout adjustment and per-connection deadline watchdog bound blocking I/O; streams and connections close in `finally`/`use`. The three-redirect and 64 KiB limits remain. This is metadata validation only, not APK verification.
+- Focused test source now covers stale metadata, ambiguous JSON, trusted/untrusted/malformed redirects, redirect limit, oversized response and expired deadline. Existing NanoJSON and repository JUnit dependencies are used; no new library was added. Tests have not been executed.
+- Latest observed branch CI remains [run 47138039010](https://github.com/diyanwinner/aleshawave/actions/runs/47138039010), success for older `6aa64ee`; it does not validate OTA-01A/R1. Prior owner v18 normal-use report remains the only observed device result. Build: NOT RUN. Lint: NOT RUN. Automated tests: NOT RUN. Static APK QC: NOT RUN. Device QC: NOT RUN. Signing, commit, push and CI execution: NOT RUN.
+- Next: owner reviews these edits, bumps the separate debug build versionCode to 19 when ready, and runs local build/lint/unit tests and device QC. Production release metadata is still unpublished; OTA-01B remains separate.
+
+## WAVE-OTA-01A — scoped code checkpoint (unvalidated)
+
+- Branch `wave-ui-01`; starting code SHA `8dd58aa0bf7eb95456dc13ae9d89ae2f90c4085e`. Local edits are uncommitted. The working tree was clean at task start.
+- Replaced the debug-only inherited ViMusic release checker and periodic `VersionCheckWorker` with an explicit About-screen ALESHA metadata check. Old unique/tagged update work is cancelled at application startup; unrelated work is untouched. Upstream acknowledgments, license and GitHub provider remain.
+- Stable metadata endpoint: `https://github.com/diyanwinner/aleshawave/releases/download/wave-stable/update.json`. The owner has not published this metadata; 404 is a distinct “release metadata unavailable” result, never “up to date”. Debug uses a packaged local fixture and makes no production metadata request. Production accepts only `stable` and `com.aleshalabs.wave`; debug accepts only `debug` and `com.aleshalabs.wave.debug`.
+- Contract schema 1 requires exactly `schemaVersion`, `channel`, `packageName`, `versionCode`, `versionName`, `artifactName`, `downloadUrl`, `sha256`, `sizeBytes`, `releaseNotes`. Eligibility compares the installed PackageManager `longVersionCode` with metadata `versionCode`; Gradle’s variant-specific debug override is therefore respected. Metadata validation requires the expected channel/package, positive bounded codes/sizes, 64 hexadecimal checksum characters, a safe APK filename and an HTTPS release asset URL in the ALESHA repository. This checks metadata shape only; APK bytes, package and signing integrity belong to OTA-01B.
+- Metadata transport uses HTTPS with explicit allowlisted GitHub release redirect hosts, a three-redirect limit, five-second connect/read timeouts and a 64 KiB response cap. No tokens, automatic polling, download, installer or release action were added.
+- Focused JUnit source covers valid/newer/equal/older, identity/schema/field failures, missing/network responses and debug source selection. JUnit 4.13.2 already exists in the repository catalog and is now declared for the app test source; no new library/version was introduced.
+- Latest observed branch CI remains [run 47138039010](https://github.com/diyanwinner/aleshawave/actions/runs/47138039010), successful for `6aa64ee` on 2026-12-03. It does not validate these edits. Prior owner normal-use acceptance of v18 remains the only observed device result; this OTA checker has no device result.
+- Build: NOT RUN. Lint: NOT RUN. Automated tests: NOT RUN. Static APK QC: NOT RUN. Device QC: NOT RUN. Signing, commit, push and CI execution: NOT RUN.
+- Next: owner reviews code, then runs the local build/lint/unit test and About-screen debug fixture QC. Production metadata availability and behavior require a later owner-managed release asset; OTA-01B integrity/download/install remain separate.
 
 ## HYBRID-02 / WAVE-LOCAL checkpoint
 
@@ -128,3 +150,60 @@ Updated: 2026-12-08 WIB. Status: development; no production release authorized.
 - Permanent release QC and OTA not completed.
 
 For a new chat: read AGENTS.md, this checkpoint and PROJECT_CONTEXT.md, check branch HEAD and latest CI, continue the next unfinished task. Do not repeat verified milestones.
+
+## WAVE-OTA-01A-FINAL
+
+Status: CLOSED - debug checker validated.
+Owner validation: 2026-12-09/10 WIB.
+
+### Validated candidate
+- Package: com.aleshalabs.wave.debug
+- Version: 0.1.0-HTTP2ONLY-DEBUG
+- Version code: 19
+- Debug simulation fixture: version code 20
+- Local build: PASS
+- Unit tests: 8/8 PASS, zero skipped
+- Lint: 0 errors, 52 warnings, 1 hint
+- Original signing certificate and APK v2: PASS
+- 16 KB ZIP alignment: PASS
+- HTTP2-only packaging: PASS
+- APK size: 26.55 MiB
+- SHA256: 0EC731C3E1B081170945EA2929E08A54A9A64EC4C3603043D0A24ED9CB946DAB
+- Artifact: ALESHA-WAVE-19-HTTP2-DEBUG-20261209-234526-0EC731C3.apk
+
+### Owner-reported device QC
+- In-place upgrade from v18: PASS
+- Playlist, favorites and history retention: PASS
+- Playback and background playback: PASS
+- Manual update checker simulation: PASS
+- Debug fixture in airplane mode: PASS
+- Release notes and simulation labeling: PASS
+- No download or install action in checker.
+
+### Remaining limitations
+- Production metadata endpoint not yet validated.
+- Production network deadline not runtime-proven.
+- APK download, integrity verification and installation pending.
+- Permanent release signing and migration pending.
+- Production version code remains 14.
+- Lint warnings reviewed, not suppressed.
+- Exact v18-to-v19 lint warning delta not established.
+
+### Next milestone: WAVE-UI-07
+- Remove unnecessary vertical navigation on single-tab screens.
+- Horizontal navigation for multi-tab screens.
+- Audit Explore, mood, playlist, album, artist and Settings routes.
+- Correct header spacing and status/navigation bar safe areas.
+- Preserve playback, navigation behavior and user data.
+
+### Remaining roadmap
+1. WAVE-UI-07: Nested navigation consistency.
+2. WAVE-OTA-01B: Secure APK downloader.
+3. WAVE-SECURITY-01: Exported service, WebView, Android Auto,
+   App Links and obsolete resource review.
+4. WAVE-RELEASE-01: Production signing and data migration.
+5. WAVE-OTA-01C: Real OTA end-to-end validation.
+
+Continue ALESHA Development Protocol V2.
+Owner performs local builds and device QC.
+No automatic CI, production publishing or merge authorized.

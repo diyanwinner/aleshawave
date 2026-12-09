@@ -189,6 +189,16 @@
     <string name="report_bug_description">If you need help with a bug you can file an issue on GitHub (click to redirect)</string>
     <string name="request_feature">Request a feature or suggest an idea</string>
     <string name="redirect_github">You will be redirected to GitHub</string>
+    <string name="wave_installed_version">Installed version</string>
+    <string name="wave_latest_version">Latest validated version</string>
+    <string name="wave_release_notes">Release notes</string>
+    <string name="wave_checking_updates">Checking for updates…</string>
+    <string name="wave_metadata_unavailable">Release metadata unavailable</string>
+    <string name="wave_update_network_error">Network error. Check your connection and try again.</string>
+    <string name="wave_invalid_metadata">Invalid release metadata</string>
+    <string name="wave_stale_metadata">Release metadata is older than your installed version</string>
+    <string name="wave_update_simulation">Update check simulation</string>
+    <string name="wave_update_simulation_detail">Local test data only. No debug APK is available to download.</string>
 
     <string name="color_source">Accent color source</string>
     <string name="color_source_default">Default</string>

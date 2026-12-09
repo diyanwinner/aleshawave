@@ -64,6 +64,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.work.Configuration
+import androidx.work.WorkManager
 import app.vimusic.android.extractor.NewPipeExtractorClient
 import app.vimusic.android.extractor.NewPipePoTokenProvider
 import app.vimusic.android.preferences.AppearancePreferences
@@ -614,6 +615,9 @@ class MainApplication : Application(), SingletonImageLoader.Factory, Configurati
         initializeHttpTransport(this)
         appContainer = AppContainer(this).also(AppContainer::initialize)
         ServiceNotifications.createAll(this)
+        // Retire only the inherited periodic update job; leave other workers intact.
+        WorkManager.getInstance(this).cancelUniqueWork("version_check_worker")
+        WorkManager.getInstance(this).cancelAllWorkByTag("version_check_worker")
         DatabaseAutoBackupWorker.upsert(this)
     }
 

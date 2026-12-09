@@ -82,7 +82,7 @@ jobs:
             echo "::error::Unexpected APK package identity."
             exit 1
           fi
-          if [[ "$package_line" != *"versionCode='18'"* || "$package_line" != *"versionName='0.1.0-HTTP2ONLY-DEBUG'"* ]]; then
+          if [[ "$package_line" != *"versionCode='19'"* || "$package_line" != *"versionName='0.1.0-HTTP2ONLY-DEBUG'"* ]]; then
             echo "::error::Unexpected stabilization candidate version."
             exit 1
           fi

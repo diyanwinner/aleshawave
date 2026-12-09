@@ -1,311 +1,178 @@
 package app.vimusic.android.ui.screens.settings
 
-import android.Manifest
-import android.content.Context
-import android.content.Intent
-import android.os.Build
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.core.app.NotificationCompat
-import androidx.core.net.toUri
-import androidx.work.Constraints
-import androidx.work.CoroutineWorker
-import androidx.work.ExistingPeriodicWorkPolicy
-import androidx.work.NetworkType
-import androidx.work.PeriodicWorkRequestBuilder
-import androidx.work.WorkManager
-import androidx.work.WorkerParameters
 import app.vimusic.android.BuildConfig
 import app.vimusic.android.R
-import app.vimusic.android.preferences.DataPreferences
-import app.vimusic.android.service.ServiceNotifications
-import app.vimusic.android.ui.components.themed.CircularProgressIndicator
 import app.vimusic.android.ui.components.themed.DefaultDialog
-import app.vimusic.android.ui.components.themed.SecondaryTextButton
 import app.vimusic.android.ui.screens.Route
-import app.vimusic.android.utils.bold
-import app.vimusic.android.utils.center
-import app.vimusic.android.utils.hasPermission
-import app.vimusic.android.utils.pendingIntent
+import app.vimusic.android.update.UpdateCheckState
+import app.vimusic.android.update.WaveUpdateChecker
 import app.vimusic.android.utils.semiBold
-import app.vimusic.core.data.utils.Version
-import app.vimusic.core.data.utils.version
 import app.vimusic.core.ui.LocalAppearance
-import app.vimusic.core.ui.utils.isAtLeastAndroid13
-import app.vimusic.core.ui.utils.isCompositionLaunched
-import app.vimusic.providers.github.GitHub
-import app.vimusic.providers.github.models.Release
-import app.vimusic.providers.github.requests.releases
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import kotlin.time.Duration
-import kotlin.time.toJavaDuration
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 
-private val VERSION_NAME = BuildConfig.VERSION_NAME.substringBeforeLast("-")
 private const val REPO_OWNER = "haturatu"
 private const val REPO_NAME = "ViMusic"
 private const val BRAND_REPO_URL = "https://github.com/diyanwinner/aleshawave"
 
-@RequiresApi(Build.VERSION_CODES.TIRAMISU)
-private val permission = Manifest.permission.POST_NOTIFICATIONS
-
-class VersionCheckWorker(
-    context: Context,
-    params: WorkerParameters
-) : CoroutineWorker(context, params) {
-    companion object {
-        private const val WORK_TAG = "version_check_worker"
-
-        fun upsert(context: Context, period: Duration?) = runCatching {
-            val workManager = WorkManager.getInstance(context)
-
-            if (!BuildConfig.DEBUG || period == null) {
-                workManager.cancelAllWorkByTag(WORK_TAG)
-                return@runCatching
-            }
-
-            val request = PeriodicWorkRequestBuilder<VersionCheckWorker>(period.toJavaDuration())
-                .addTag(WORK_TAG)
-                .setConstraints(
-                    Constraints(
-                        requiredNetworkType = NetworkType.CONNECTED,
-                        requiresBatteryNotLow = true
-                    )
-                )
-                .build()
-
-            workManager.enqueueUniquePeriodicWork(
-                /* uniqueWorkName = */ WORK_TAG,
-                /* existingPeriodicWorkPolicy = */ ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE,
-                /* periodicWork = */ request
-            )
-
-            Unit
-        }.also { it.exceptionOrNull()?.printStackTrace() }
-    }
-
-    override suspend fun doWork(): Result = with(applicationContext) {
-        if (!BuildConfig.DEBUG) return Result.success()
-        if (isAtLeastAndroid13 && !hasPermission(permission)) return Result.retry()
-
-        val result = withContext(Dispatchers.IO) {
-            VERSION_NAME.version
-                .getNewerVersion()
-                .also { it?.exceptionOrNull()?.printStackTrace() }
-        }
-
-        result?.getOrNull()?.let { release ->
-            ServiceNotifications.version.sendNotification(applicationContext) {
-                this
-                    .setSmallIcon(R.drawable.download)
-                    .setContentTitle(getString(R.string.new_version_available))
-                    .setContentText(getString(R.string.redirect_github))
-                    .setContentIntent(
-                        pendingIntent(
-                            Intent(
-                                /* action = */ Intent.ACTION_VIEW,
-                                /* uri = */ release.frontendUrl.toUri()
-                            )
-                        )
-                    )
-                    .setAutoCancel(true)
-                    .also {
-                        it.setStyle(
-                            NotificationCompat
-                                .BigTextStyle(it)
-                                .bigText(getString(R.string.new_version_available))
-                        )
-                    }
-                    .setPriority(NotificationCompat.PRIORITY_HIGH)
-            }
-        }
-
-        return when {
-            result == null || result.isFailure -> Result.retry()
-            result.isSuccess -> Result.success()
-            else -> Result.failure() // Unreachable
-        }
-    }
-}
-
-private suspend fun Version.getNewerVersion(
-    repoOwner: String = REPO_OWNER,
-    repoName: String = REPO_NAME,
-    contentType: String = "application/vnd.android.package-archive"
-) = GitHub.releases(
-    owner = repoOwner,
-    repo = repoName
-)?.mapCatching { releases ->
-    releases
-        .sortedByDescending { it.publishedAt }
-        .firstOrNull { release ->
-            !release.draft &&
-                    !release.preRelease &&
-                    release.tag.version > this &&
-                    release.assets.any {
-                        it.contentType == contentType && it.state == Release.Asset.State.Uploaded
-                    }
-        }
-}
-
 @Route
 @Composable
-fun About() = SettingsCategoryScreen(
-    title = stringResource(R.string.about),
-    description = stringResource(
-        R.string.brand_about_description,
-        VERSION_NAME
-    )
-) {
+fun About() {
+    val context = LocalContext.current
+    val checker = remember(context.applicationContext) { WaveUpdateChecker(context.applicationContext) }
+    val scope = rememberCoroutineScope()
     val (_, typography) = LocalAppearance.current
     val uriHandler = LocalUriHandler.current
-    val context = LocalContext.current
+    var state: UpdateCheckState by remember { mutableStateOf(UpdateCheckState.Idle) }
+    var dialogOpen by rememberSaveable { mutableStateOf(false) }
 
-    var hasPermission by remember(isCompositionLaunched()) {
-        mutableStateOf(
-            if (isAtLeastAndroid13) context.applicationContext.hasPermission(permission)
-            else true
-        )
-    }
-
-    val launcher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission(),
-        onResult = { hasPermission = it }
-    )
-
-    SettingsGroup(title = stringResource(R.string.social)) {
-        SettingsEntry(
-            title = stringResource(R.string.github),
-            text = stringResource(R.string.brand_source),
-            onClick = {
-                uriHandler.openUri(BRAND_REPO_URL)
-            }
-        )
-    }
-
-    SettingsGroup(title = stringResource(R.string.brand_credits)) {
-        SettingsEntry(
-            title = stringResource(R.string.brand_upstream),
-            text = stringResource(R.string.format_version_credits, VERSION_NAME),
-            onClick = { uriHandler.openUri("https://github.com/$REPO_OWNER/$REPO_NAME") }
-        )
-        SettingsEntry(
-            title = stringResource(R.string.brand_license),
-            text = "GPL-3.0",
-            onClick = { uriHandler.openUri("$BRAND_REPO_URL/blob/master/LICENSE") }
-        )
-    }
-
-    SettingsGroup(title = stringResource(R.string.contact)) {
-        SettingsEntry(
-            title = stringResource(R.string.report_bug),
-            text = stringResource(R.string.report_bug_description),
-            onClick = {
-                uriHandler.openUri(
-                    @Suppress("MaximumLineLength")
-                    "https://github.com/$REPO_OWNER/$REPO_NAME/issues/new?assignees=&labels=bug&template=bug_report.yaml"
-                )
-            }
-        )
-
-        SettingsEntry(
-            title = stringResource(R.string.request_feature),
-            text = stringResource(R.string.redirect_github),
-            onClick = {
-                uriHandler.openUri(
-                    @Suppress("MaximumLineLength")
-                    "https://github.com/$REPO_OWNER/$REPO_NAME/issues/new?assignees=&labels=enhancement&template=feature_request.md"
-                )
-            }
-        )
-    }
-
-    // WAVE-OTA-01 will provide an ALESHA-owned release source. Keep the
-    // upstream checker reachable only in debug builds until then.
-    if (BuildConfig.DEBUG) {
-    var newVersionDialogOpened by rememberSaveable { mutableStateOf(false) }
-
-    SettingsGroup(title = stringResource(R.string.version)) {
-        SettingsEntry(
-            title = stringResource(R.string.check_new_version),
-            text = stringResource(R.string.current_version, VERSION_NAME),
-            onClick = { newVersionDialogOpened = true }
-        )
-
-        EnumValueSelectorSettingsEntry(
-            title = stringResource(R.string.version_check),
-            selectedValue = DataPreferences.versionCheckPeriod,
-            onValueSelect = onSelect@{
-                DataPreferences.versionCheckPeriod = it
-                if (isAtLeastAndroid13 && it.period != null && !hasPermission)
-                    launcher.launch(permission)
-
-                VersionCheckWorker.upsert(context.applicationContext, it.period)
-            },
-            valueText = { it.displayName() }
-        )
-    }
-
-    if (newVersionDialogOpened) DefaultDialog(
-        onDismiss = { newVersionDialogOpened = false }
+    SettingsCategoryScreen(
+        title = stringResource(R.string.about),
+        description = stringResource(R.string.brand_about_description, checker.installedVersionName)
     ) {
-        var newerVersion: Result<Release?>? by remember { mutableStateOf(null) }
-
-        LaunchedEffect(Unit) {
-            withContext(Dispatchers.IO) {
-                newerVersion = VERSION_NAME.version
-                    .getNewerVersion()
-                    ?.onFailure(Throwable::printStackTrace)
+        SettingsGroup(title = stringResource(R.string.social)) {
+            SettingsEntry(
+                title = stringResource(R.string.github),
+                text = stringResource(R.string.brand_source),
+                onClick = { uriHandler.openUri(BRAND_REPO_URL) }
+            )
+        }
+        SettingsGroup(title = stringResource(R.string.brand_credits)) {
+            SettingsEntry(
+                title = stringResource(R.string.brand_upstream),
+                text = stringResource(R.string.format_version_credits, checker.installedVersionName),
+                onClick = { uriHandler.openUri("https://github.com/$REPO_OWNER/$REPO_NAME") }
+            )
+            SettingsEntry(
+                title = stringResource(R.string.brand_license),
+                text = "GPL-3.0",
+                onClick = { uriHandler.openUri("$BRAND_REPO_URL/blob/master/LICENSE") }
+            )
+        }
+        SettingsGroup(title = stringResource(R.string.contact)) {
+            SettingsEntry(
+                title = stringResource(R.string.report_bug),
+                text = stringResource(R.string.report_bug_description),
+                onClick = {
+                    uriHandler.openUri(
+                        "https://github.com/$REPO_OWNER/$REPO_NAME/issues/new?assignees=&labels=bug&template=bug_report.yaml"
+                    )
+                }
+            )
+            SettingsEntry(
+                title = stringResource(R.string.request_feature),
+                text = stringResource(R.string.redirect_github),
+                onClick = {
+                    uriHandler.openUri(
+                        "https://github.com/$REPO_OWNER/$REPO_NAME/issues/new?assignees=&labels=enhancement&template=feature_request.md"
+                    )
+                }
+            )
+        }
+        SettingsGroup(title = stringResource(R.string.version)) {
+            if (BuildConfig.DEBUG) SettingsEntry(
+                title = stringResource(R.string.wave_update_simulation),
+                text = stringResource(R.string.wave_update_simulation_detail),
+                onClick = {}
+            )
+            SettingsEntry(
+                title = stringResource(R.string.wave_installed_version),
+                text = "${checker.installedVersionName} (${checker.installedVersionCode})",
+                onClick = {}
+            )
+            SettingsEntry(
+                title = stringResource(R.string.check_new_version),
+                text = updateStateText(state),
+                isEnabled = state != UpdateCheckState.Checking,
+                onClick = {
+                    if (state != UpdateCheckState.Checking) {
+                        state = UpdateCheckState.Checking
+                        dialogOpen = true
+                        scope.launch {
+                            state = try {
+                                checker.check()
+                            } catch (cancelled: CancellationException) {
+                                state = UpdateCheckState.Idle
+                                throw cancelled
+                            }
+                        }
+                    }
+                }
+            )
+            val release = when (val current = state) {
+                is UpdateCheckState.UpdateAvailable -> current.release
+                is UpdateCheckState.UpToDate -> current.release
+                else -> null
+            }
+            if (release != null) SettingsEntry(
+                title = stringResource(R.string.wave_latest_version),
+                text = "${release.versionName} (${release.versionCode})",
+                onClick = { dialogOpen = true }
+            )
+        }
+        if (dialogOpen) DefaultDialog(onDismiss = { dialogOpen = false }) {
+            val release = when (val current = state) {
+                is UpdateCheckState.UpdateAvailable -> current.release
+                is UpdateCheckState.UpToDate -> current.release
+                else -> null
+            }
+            BasicText(
+                text = updateStateText(state) ?: stringResource(R.string.check_new_version),
+                style = typography.xs.semiBold,
+                modifier = Modifier.padding(16.dp)
+            )
+            if (release != null) {
+                BasicText(
+                    text = stringResource(R.string.wave_latest_version) + ": ${release.versionName} (${release.versionCode})",
+                    style = typography.xs,
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+                if (release.releaseNotes.isNotBlank()) {
+                    Spacer(Modifier.height(8.dp))
+                    BasicText(
+                        text = stringResource(R.string.wave_release_notes) + "\n" + release.releaseNotes,
+                        style = typography.xs,
+                        modifier = Modifier
+                            .heightIn(max = 240.dp)
+                            .verticalScroll(rememberScrollState())
+                            .padding(16.dp)
+                    )
+                }
             }
         }
-
-        newerVersion?.getOrNull()?.let {
-            BasicText(
-                text = stringResource(R.string.new_version_available),
-                style = typography.xs.semiBold.center
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            BasicText(
-                text = it.name ?: it.tag,
-                style = typography.m.bold.center
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            SecondaryTextButton(
-                text = stringResource(R.string.more_information),
-                onClick = { uriHandler.openUri(it.frontendUrl) }
-            )
-        } ?: newerVersion?.exceptionOrNull()?.let {
-            BasicText(
-                text = stringResource(R.string.error_github),
-                style = typography.xs.semiBold.center,
-                modifier = Modifier.padding(all = 24.dp)
-            )
-        } ?: if (newerVersion?.isSuccess == true) BasicText(
-            text = stringResource(R.string.up_to_date),
-            style = typography.xs.semiBold.center
-        ) else CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
     }
+}
+
+@Composable
+private fun updateStateText(state: UpdateCheckState): String? {
+    val result = when (state) {
+        UpdateCheckState.Idle -> return null
+        UpdateCheckState.Checking -> stringResource(R.string.wave_checking_updates)
+        is UpdateCheckState.UpdateAvailable -> stringResource(R.string.new_version_available)
+        is UpdateCheckState.UpToDate -> stringResource(R.string.up_to_date)
+        is UpdateCheckState.StaleMetadata -> stringResource(R.string.wave_stale_metadata)
+        UpdateCheckState.ReleaseMetadataUnavailable -> stringResource(R.string.wave_metadata_unavailable)
+        UpdateCheckState.NetworkError -> stringResource(R.string.wave_update_network_error)
+        UpdateCheckState.InvalidMetadata -> stringResource(R.string.wave_invalid_metadata)
     }
+    return if (BuildConfig.DEBUG) "${stringResource(R.string.wave_update_simulation)}: $result" else result
 }

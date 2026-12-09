@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "channel": "debug",
+  "packageName": "com.aleshalabs.wave.debug",
+  "versionCode": 20,
+  "versionName": "0.1.0-DEBUG-20-FIXTURE",
+  "artifactName": "ALESHA-WAVE-20-DEBUG-FIXTURE.apk",
+  "downloadUrl": "https://github.com/diyanwinner/aleshawave/releases/download/wave-debug-fixture/ALESHA-WAVE-20-DEBUG-FIXTURE.apk",
+  "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "sizeBytes": 1,
+  "releaseNotes": "Local checker fixture only. No debug APK is published or available for download."
+}

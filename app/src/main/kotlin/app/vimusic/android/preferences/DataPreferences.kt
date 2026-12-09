@@ -9,7 +9,6 @@ import app.vimusic.core.data.enums.ExoPlayerDiskCacheSize
 import app.vimusic.providers.youtubemusic.innertube.YoutubeMusicInnertube
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
-import kotlin.time.Duration.Companion.hours
 
 object DataPreferences : GlobalPreferencesHolder() {
     var coilDiskCacheMaxSize by enum(CoilDiskCacheSize.`128MB`)
@@ -23,7 +22,6 @@ object DataPreferences : GlobalPreferencesHolder() {
     val topListPeriodProperty = enum(TopListPeriod.AllTime)
     var topListPeriod by topListPeriodProperty
     var quickPicksSource by enum(QuickPicksSource.Trending)
-    var versionCheckPeriod by enum(VersionCheckPeriod.Off)
     var shouldCacheQuickPicks by boolean(true)
     var cachedQuickPicks by json(YoutubeMusicInnertube.RelatedPage())
     var autoSyncPlaylists by boolean(true)
@@ -48,13 +46,4 @@ object DataPreferences : GlobalPreferencesHolder() {
         LastInteraction(displayName = { stringResource(R.string.last_interaction) })
     }
 
-    enum class VersionCheckPeriod(
-        val displayName: @Composable () -> String,
-        val period: Duration?
-    ) {
-        Off(displayName = { stringResource(R.string.off_text) }, period = null),
-        Hourly(displayName = { stringResource(R.string.hourly) }, period = 1.hours),
-        Daily(displayName = { stringResource(R.string.daily) }, period = 1.days),
-        Weekly(displayName = { stringResource(R.string.weekly) }, period = 7.days)
-    }
 }

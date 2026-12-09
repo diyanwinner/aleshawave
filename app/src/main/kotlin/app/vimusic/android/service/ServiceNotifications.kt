@@ -178,12 +178,4 @@ object ServiceNotifications : NotificationChannels() {
         singleNotification = true
     )
 
-    val version by channel(
-        description = R.string.version_check,
-        importance = NotificationManagerCompat.IMPORTANCE_HIGH,
-        singleNotification = true
-    ) {
-        setLightsEnabled(true).setVibrationEnabled(true)
-    }
-
 }

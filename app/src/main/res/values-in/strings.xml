@@ -182,6 +182,16 @@
     <string name="report_bug_description">Jika Anda membutuhkan bantuan dengan bug, Anda dapat mengirimkan isu di GitHub (klik untuk diarahkan)</string>
     <string name="request_feature">Minta fitur atau usulkan ide</string>
     <string name="redirect_github">Anda akan diarahkan ke GitHub</string>
+    <string name="wave_installed_version">Versi terpasang</string>
+    <string name="wave_latest_version">Versi terbaru yang tervalidasi</string>
+    <string name="wave_release_notes">Catatan rilis</string>
+    <string name="wave_checking_updates">Memeriksa pembaruan…</string>
+    <string name="wave_metadata_unavailable">Metadata rilis tidak tersedia</string>
+    <string name="wave_update_network_error">Kesalahan jaringan. Periksa koneksi lalu coba lagi.</string>
+    <string name="wave_invalid_metadata">Metadata rilis tidak valid</string>
+    <string name="wave_stale_metadata">Metadata rilis lebih lama daripada versi terpasang</string>
+    <string name="wave_update_simulation">Simulasi pemeriksaan pembaruan</string>
+    <string name="wave_update_simulation_detail">Hanya data uji lokal. Tidak ada APK debug untuk diunduh.</string>
 
     <string name="color_source">Sumber warna aksen</string>
     <string name="color_source_default">Default</string>
