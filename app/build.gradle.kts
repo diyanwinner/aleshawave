@@ -161,7 +161,7 @@ androidComponents {
     // Increment only the development APK for each distributed debug update.
     // The permanent release version and its signed-QC workflow stay unchanged.
     onVariants(selector().withBuildType("debug")) { variant ->
-        variant.outputs.forEach { output -> output.versionCode.set(19) }
+        variant.outputs.forEach { output -> output.versionCode.set(20) }
     }
 
     onVariants(selector().withFlavor("httpTransport" to "http2Only")) { variant ->

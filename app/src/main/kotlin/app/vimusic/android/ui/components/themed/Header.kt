@@ -3,6 +3,7 @@ package app.vimusic.android.ui.components.themed
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -22,6 +24,8 @@ import app.vimusic.core.ui.Dimensions
 import app.vimusic.core.ui.LocalAppearance
 import app.vimusic.core.ui.shimmer
 import kotlin.random.Random
+
+internal val LocalHeaderHeight = compositionLocalOf { Dimensions.items.headerHeight }
 
 @Composable
 fun Header(
@@ -47,23 +51,38 @@ fun Header(
     titleContent: @Composable () -> Unit,
     actionsContent: @Composable RowScope.() -> Unit,
     modifier: Modifier = Modifier
-) = Box(
-    contentAlignment = Alignment.CenterEnd,
-    modifier = modifier
-        .padding(horizontal = 16.dp)
-        .height(Dimensions.items.headerHeight)
-        .fillMaxWidth()
 ) {
-    titleContent()
-
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier
-            .align(Alignment.BottomEnd)
-            .heightIn(min = 48.dp),
-        content = actionsContent
-    )
+    val height = LocalHeaderHeight.current
+    val headerModifier = modifier.padding(horizontal = 16.dp)
+    if (height < Dimensions.items.headerHeight) {
+        // Compact nested headers must grow for large text instead of layering
+        // actions over the title in the same Box.
+        Column(modifier = headerModifier.heightIn(min = height).fillMaxWidth()) {
+            Box(
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp),
+                contentAlignment = Alignment.CenterStart
+            ) {
+                titleContent()
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.align(Alignment.End).heightIn(min = 48.dp),
+                content = actionsContent
+            )
+        }
+    } else Box(
+        contentAlignment = Alignment.CenterEnd,
+        modifier = headerModifier.height(height).fillMaxWidth()
+    ) {
+        titleContent()
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.align(Alignment.BottomEnd).heightIn(min = 48.dp),
+            content = actionsContent
+        )
+    }
 }
 
 @Composable
@@ -71,7 +90,7 @@ fun HeaderPlaceholder(modifier: Modifier = Modifier) = Box(
     contentAlignment = Alignment.CenterEnd,
     modifier = modifier
         .padding(horizontal = 16.dp)
-        .height(Dimensions.items.headerHeight)
+        .height(LocalHeaderHeight.current)
         .fillMaxWidth()
 ) {
     val (colorPalette, typography) = LocalAppearance.current

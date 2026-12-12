@@ -48,7 +48,8 @@ internal const val STABLE_METADATA_URL =
 private const val RELEASE_PREFIX =
     "https://github.com/diyanwinner/aleshawave/releases/download/"
 private const val MAX_METADATA_BYTES = 64 * 1024
-private const val MAX_REDIRECTS = 3
+internal const val MAX_RELEASE_REDIRECTS = 3
+internal const val MAX_WAVE_APK_BYTES = 1_073_741_824L
 private const val TOTAL_REQUEST_NANOS = 12_000_000_000L
 
 internal fun parseWaveMetadata(json: String, expectedPackage: String, expectedChannel: String): WaveReleaseMetadata? =
@@ -72,15 +73,21 @@ internal fun parseWaveMetadata(json: String, expectedPackage: String, expectedCh
         val checksum = string("sha256") ?: return null
         val size = integer("sizeBytes") ?: return null
         val notes = string("releaseNotes") ?: return null
-        if (schema != 1L || channel != expectedChannel || packageName != expectedPackage ||
-            code !in 1..Int.MAX_VALUE.toLong() || size !in 1..1_073_741_824L ||
-            name.isBlank() || name.length > 100 || notes.length > 16_000 ||
-            !Regex("[A-Za-z0-9][A-Za-z0-9._-]{0,127}\\.apk").matches(artifact) ||
-            !Regex("[a-fA-F0-9]{64}").matches(checksum) ||
-            !isTrustedArtifactUrl(url, artifact)
-        ) return null
-        WaveReleaseMetadata(1, channel, packageName, code, name, artifact, url, checksum.lowercase(), size, notes)
+        if (schema != 1L) return null
+        WaveReleaseMetadata(
+            1, channel, packageName, code, name, artifact, url, checksum.lowercase(), size, notes
+        ).takeIf { isValidWaveMetadata(it, expectedPackage, expectedChannel) }
     }.getOrNull()
+
+internal fun isValidWaveMetadata(
+    release: WaveReleaseMetadata, expectedPackage: String, expectedChannel: String
+): Boolean = release.schemaVersion == 1 && release.channel == expectedChannel &&
+    release.packageName == expectedPackage && release.versionCode in 1..Int.MAX_VALUE.toLong() &&
+    release.sizeBytes in 1..MAX_WAVE_APK_BYTES && release.versionName.isNotBlank() &&
+    release.versionName.length <= 100 && release.releaseNotes.length <= 16_000 &&
+    Regex("[A-Za-z0-9][A-Za-z0-9._-]{0,127}\\.apk").matches(release.artifactName) &&
+    Regex("[a-fA-F0-9]{64}").matches(release.sha256) &&
+    isTrustedArtifactUrl(release.downloadUrl, release.artifactName)
 
 /** The contract is a flat object of strings and integer literals only. This rejects
  * duplicate keys and trailing JSON before NanoJSON maps keys to their last value. */
@@ -152,7 +159,7 @@ internal fun hasUnambiguousJsonObject(json: String): Boolean {
 
 private fun Char.isHexDigit() = this in '0'..'9' || this in 'a'..'f' || this in 'A'..'F'
 
-private fun isTrustedArtifactUrl(url: String, artifact: String): Boolean = runCatching {
+internal fun isTrustedArtifactUrl(url: String, artifact: String): Boolean = runCatching {
     val uri = URI(url)
     uri.scheme == "https" && uri.host == "github.com" && uri.port == -1 &&
         uri.rawUserInfo == null && uri.rawQuery == null && uri.rawFragment == null &&
@@ -191,17 +198,18 @@ internal fun classifyResponse(
 
 internal fun metadataSource(debug: Boolean): String = if (debug) "local-fixture" else STABLE_METADATA_URL
 
-internal fun trustedMetadataRedirect(uri: URI): Boolean =
-    uri.scheme == "https" && uri.port == -1 && uri.rawUserInfo == null &&
-        uri.rawFragment == null && when (uri.host) {
-            "github.com" -> uri.toString() == STABLE_METADATA_URL
-            "release-assets.githubusercontent.com", "objects.githubusercontent.com" -> true
-            else -> false
-        }
+internal fun trustedReleaseTransport(uri: URI): Boolean =
+    uri.scheme == "https" && uri.port == -1 && uri.rawUserInfo == null && uri.rawFragment == null
+
+internal fun trustedReleaseCdn(uri: URI): Boolean = trustedReleaseTransport(uri) &&
+    uri.host in setOf("release-assets.githubusercontent.com", "objects.githubusercontent.com")
+
+internal fun trustedMetadataRedirect(uri: URI): Boolean = trustedReleaseCdn(uri) ||
+    (trustedReleaseTransport(uri) && uri.toString() == STABLE_METADATA_URL)
 
 internal fun nextMetadataRedirect(current: URI, location: String, redirectsFollowed: Int): URI? =
     runCatching {
-        if (redirectsFollowed >= MAX_REDIRECTS) return null
+        if (redirectsFollowed >= MAX_RELEASE_REDIRECTS) return null
         current.resolve(location).takeIf(::trustedMetadataRedirect)
     }.getOrNull()
 
@@ -240,7 +248,7 @@ private suspend fun fetchMetadata(): MetadataResponse = withContext(Dispatchers.
     val deadline = System.nanoTime() + TOTAL_REQUEST_NANOS
     val currentJob = coroutineContext
     try {
-        repeat(MAX_REDIRECTS + 1) { redirectsFollowed ->
+        repeat(MAX_RELEASE_REDIRECTS + 1) { redirectsFollowed ->
             currentJob.ensureActive()
             if (!trustedMetadataRedirect(current)) return@withContext MetadataResponse.Invalid
             val timeout = remainingTimeoutMillis(deadline, System.nanoTime())

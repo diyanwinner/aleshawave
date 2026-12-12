@@ -332,21 +332,26 @@ fun SettingsCategoryScreen(
         modifier = modifier
             .background(colorPalette.background0)
             .fillMaxSize()
+            .padding(
+                LocalPlayerAwareWindowInsets.current
+                    .only(WindowInsetsSides.Top + WindowInsetsSides.End)
+                    .asPaddingValues()
+            )
             .let { if (scrollState != null) it.verticalScroll(state = scrollState) else it }
             .padding(
                 LocalPlayerAwareWindowInsets.current
-                    .only(WindowInsetsSides.Vertical + WindowInsetsSides.End)
+                    .only(WindowInsetsSides.Bottom)
                     .asPaddingValues()
             )
     ) {
-        Header(title = title) {
-            description?.let { description ->
-                BasicText(
-                    text = description,
-                    style = typography.s.secondary
-                )
-                SettingsGroupSpacer()
-            }
+        Header(title = title)
+        description?.let { description ->
+            BasicText(
+                text = description,
+                style = typography.s.secondary,
+                modifier = Modifier.padding(horizontal = 16.dp)
+            )
+            SettingsGroupSpacer()
         }
 
         content()

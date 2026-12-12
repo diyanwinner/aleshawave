@@ -199,37 +199,12 @@ inline fun NavigationRail(
 
     var editing by remember { mutableStateOf(false) }
 
-    if (editing) DefaultDialog(
-        onDismiss = { editing = false },
-        horizontalPadding = 0.dp
-    ) {
-        BasicText(
-            text = stringResource(R.string.tabs),
-            style = typography.s.center.semiBold,
-            modifier = Modifier.align(Alignment.CenterHorizontally)
-        )
-
-        Spacer(Modifier.height(12.dp))
-
-        LazyColumn {
-            items(
-                items = tabs,
-                key = { it.key }
-            ) { tab ->
-                SwitchSettingsEntry(
-                    title = tab.title(),
-                    text = null,
-                    isChecked = tab.key !in hiddenTabs,
-                    onCheckedChange = {
-                        if (!it && hiddenTabs.size == tabs.size - 1) return@SwitchSettingsEntry
-
-                        setHiddenTabs(if (it) hiddenTabs - tab.key else hiddenTabs + tab.key)
-                    },
-                    isEnabled = tab.canHide && (tab.key in hiddenTabs || hiddenTabs.size < tabs.size - 1)
-                )
-            }
-        }
-    }
+    if (editing) TabVisibilityDialog(
+        tabs = tabs,
+        hiddenTabs = hiddenTabs,
+        setHiddenTabs = { setHiddenTabs(it) },
+        onDismiss = { editing = false }
+    )
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -248,7 +223,9 @@ inline fun NavigationRail(
         ) {
             Image(
                 painter = painterResource(topIconButtonId),
-                contentDescription = null,
+                contentDescription = stringResource(
+                    if (topIconButtonId == R.drawable.settings) R.string.wave_settings else R.string.wave_back
+                ),
                 colorFilter = ColorFilter.tint(colorPalette.textSecondary),
                 modifier = Modifier
                     .offset(
@@ -331,6 +308,37 @@ inline fun NavigationRail(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+@PublishedApi
+internal fun TabVisibilityDialog(
+    tabs: ImmutableList<Tab>,
+    hiddenTabs: ImmutableList<String>,
+    setHiddenTabs: (List<String>) -> Unit,
+    onDismiss: () -> Unit
+) = DefaultDialog(onDismiss = onDismiss, horizontalPadding = 0.dp) {
+    val (_, typography) = LocalAppearance.current
+    BasicText(
+        text = stringResource(R.string.tabs),
+        style = typography.s.center.semiBold,
+        modifier = Modifier.align(Alignment.CenterHorizontally)
+    )
+    Spacer(Modifier.height(12.dp))
+    LazyColumn {
+        items(items = tabs, key = { it.key }) { tab ->
+            SwitchSettingsEntry(
+                title = tab.title(),
+                text = null,
+                isChecked = tab.key !in hiddenTabs,
+                onCheckedChange = {
+                    if (!it && hiddenTabs.size == tabs.size - 1) return@SwitchSettingsEntry
+                    setHiddenTabs(if (it) hiddenTabs - tab.key else hiddenTabs + tab.key)
+                },
+                isEnabled = tab.canHide && (tab.key in hiddenTabs || hiddenTabs.size < tabs.size - 1)
+            )
         }
     }
 }
